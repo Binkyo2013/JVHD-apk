@@ -3,13 +3,13 @@
 
     /* =====================================================
        BinTV - APP.JS
-       - Cáº­p nháº­t bá»‘ cá»¥c thá»i tiáº¿t: Icon + Nhiá»‡t Ä‘á»™ (ngang), MÃ´ táº£ (dÆ°á»›i).
+       - Cập nhật bố cục thời tiết: Icon + Nhiệt độ (ngang), Mô tả (dưới).
        ===================================================== */
 
-    // [JVHD-VIP2 2026-09] Khi index.html khai bÃ¡o
-    // window.__JVHD_STANDALONE__ = true (báº£n APK JVHD Ä‘á»™c láº­p), á»©ng dá»¥ng
-    // khá»Ÿi Ä‘á»™ng tháº³ng vÃ o JVHD thay vÃ¬ mÃ n launcher. Má»i nhÃ¡nh dÆ°á»›i Ä‘Ã¢y Ä‘á»u
-    // khÃ³a báº±ng flag nÃ y.
+    // [JVHD-VIP2 2026-09] Khi index.html khai báo
+    // window.__JVHD_STANDALONE__ = true (bản APK JVHD độc lập), ứng dụng
+    // khởi động thẳng vào JVHD thay vì màn launcher. Mọi nhánh dưới đây đều
+    // khóa bằng flag này.
     var JVHD_STANDALONE = !!window.__JVHD_STANDALONE__;
 
     var apps = [];
@@ -31,7 +31,7 @@
     var BUILTIN_MOVIE_APP_ID = "bintv.movie";
     var MOVIE_CONFIG_URL = "https://api.jsonbin.io/v3/b/6a81965cda38895dfeeb049e";
 
-    // [BinTV] JVHD - á»©ng dá»¥ng nguá»“n web thá»© hai (cáº¡nh Phim), cÃ³ mÃ n hÃ¬nh riÃªng.
+    // [BinTV] JVHD - ứng dụng nguồn web thứ hai (cạnh Phim), có màn hình riêng.
     var BUILTIN_JVHD_APP_ID = "bintv.jvhd";
     var JVHD_SERVER_BASE = "https://jvhd-server.onrender.com";
     // JVHD sources/TargetUrl are served by JVHD Server. APK never reads the
@@ -47,10 +47,10 @@
     // never applied, which is why every valid username was rejected.
     var JVHD_SALT_URL = "https://gitlab.com/binmedia-group/jvhd-sever2/-/raw/main/Salt.txt?ref_type=heads";
     var JVHD_REQUEST_TIMEOUT = 12000;
-    // [JVHD-VIP2 2026-09] Sá»‘ láº§n gá»i láº¡i /config khi tháº¥t báº¡i táº¡m thá»i. Render
-    // free tier cold-start cÃ³ thá»ƒ máº¥t vÃ i chá»¥c giÃ¢y, nÃªn 2 láº§n gá»i láº¡i (tá»•ng 3
-    // láº§n) vá»›i backoff 0.4s -> 0.8s váº«n chÆ°a Ä‘á»§; vÃ¬ váº­y ngoÃ i retry tá»± Ä‘á»™ng cÃ²n
-    // cÃ³ nÃºt "Thá»­ láº¡i" Ä‘á»ƒ ngÆ°á»i dÃ¹ng chá»§ Ä‘á»™ng gá»i láº¡i vÃ´ háº¡n.
+    // [JVHD-VIP2 2026-09] Số lần gọi lại /config khi thất bại tạm thời. Render
+    // free tier cold-start có thể mất vài chục giây, nên 2 lần gọi lại (tổng 3
+    // lần) với backoff 0.4s -> 0.8s vẫn chưa đủ; vì vậy ngoài retry tự động còn
+    // có nút "Thử lại" để người dùng chủ động gọi lại vô hạn.
     var JVHD_CONFIG_RETRY_COUNT = 2;
     // [JVHD-VIP2 2026-09] Retry count for TargetUrl.txt fetch from GitLab.
     var JVHD_TARGETURL_RETRY_COUNT = 2;
@@ -99,8 +99,8 @@
     var jvhdResolveRequest = null;
     var jvhdPlayerSession = false;
     var jvhdPlaybackQueue = [];
-    // [BinTV FIX 2026-08] LIVE (stripchat): phiÃªn phÃ¡t dÃ¹ng URL master m3u8 Ä‘Ã£ kÃ¨m
-    // pkey há»£p lá»‡ cá»§a CDN -> phÃ¡t trá»±c tiáº¿p báº±ng hls.js (CORS *), khÃ´ng bá»c proxy.
+    // [BinTV FIX 2026-08] LIVE (stripchat): phiên phát dùng URL master m3u8 đã kèm
+    // pkey hợp lệ của CDN -> phát trực tiếp bằng hls.js (CORS *), không bọc proxy.
     var jvhdPlaybackUseDirectUrl = false;
     var jvhdPlaybackFallbacks = [];
     var jvhdPlaybackQualities = {};
@@ -150,12 +150,12 @@
     var MOVIE_SUBTITLE_TIMEOUT = 8000;
     var MOVIE_SUBTITLE_MENU_TIMEOUT = 8000;
     var MOVIE_FILTER_MENU_OPTIONS = [
-        { mode: "all", label: "Táº¥t cáº£" },
-        { mode: "vietnam", label: "Viá»‡t Nam" },
-        { mode: "narrated", label: "Thuyáº¿t Minh" },
-        { mode: "china", label: "Trung Quá»‘c" },
-        { mode: "korea", label: "HÃ n Quá»‘c" },
-        { mode: "western", label: "Ã‚u Má»¹" },
+        { mode: "all", label: "Tất cả" },
+        { mode: "vietnam", label: "Việt Nam" },
+        { mode: "narrated", label: "Thuyết Minh" },
+        { mode: "china", label: "Trung Quốc" },
+        { mode: "korea", label: "Hàn Quốc" },
+        { mode: "western", label: "Âu Mỹ" },
         { mode: "marvel", label: "Mavel" }
     ];
     var MOVIE_CINEMETA_URL = "https://v3-cinemeta.strem.io";
@@ -388,7 +388,7 @@
     }
 
     /* =====================================================
-       AUTO FAVORITE - APP MáºªU
+       AUTO FAVORITE - APP MẪU
        ===================================================== */
     var AUTO_FAVORITE_PATTERNS = [
         ["Netflix", ["netflix"]],
@@ -555,24 +555,24 @@
        ===================================================== */
     var WEATHER_LATITUDE = 21.181088;
     var WEATHER_LONGITUDE = 105.660672;
-    var WEATHER_LOCATION_NAME = "Äá»‹a Ä‘iá»ƒm táº¡i 21.181088, 105.660672";
+    var WEATHER_LOCATION_NAME = "Địa điểm tại 21.181088, 105.660672";
     var WEATHER_CACHE_KEY = "bintv_weather_cache_21_181088_105_660672";
     var WEATHER_CACHE_TTL = 20 * 60 * 1000;
     var WEATHER_FALLBACK_URL = "https://wttr.in/21.181088,105.660672?format=j1&lang=vi";
 
-    // [JVHD-VIP2 2026-09] `retries` (tÃ¹y chá»n, máº·c Ä‘á»‹nh 0) cho phÃ©p gá»i láº¡i khi
-    // yÃªu cáº§u tháº¥t báº¡i táº¡m thá»i. Host free (Render) cÃ³ thá»ƒ "ngá»§ láº¡nh" nÃªn láº§n
-    // gá»i Ä‘áº§u tiÃªn thÆ°á»ng timeout/5xx trong lÃºc mÃ¡y chá»§ khá»Ÿi Ä‘á»™ng. KhÃ´ng truyá»n
-    // tham sá»‘ nÃ y thÃ¬ hÃ nh vi giá»‘ng há»‡t báº£n cÅ©: gá»i Ä‘Ãºng má»™t láº§n.
+    // [JVHD-VIP2 2026-09] `retries` (tùy chọn, mặc định 0) cho phép gọi lại khi
+    // yêu cầu thất bại tạm thời. Host free (Render) có thể "ngủ lạnh" nên lần
+    // gọi đầu tiên thường timeout/5xx trong lúc máy chủ khởi động. Không truyền
+    // tham số này thì hành vi giống hệt bản cũ: gọi đúng một lần.
     function isTransientRequestError(error) {
         var detail = String((error && error.message) || "");
         if (detail.indexOf("HTTP ") === 0) {
             var status = parseInt(detail.substring(5), 10) || 0;
-            // 408/429/5xx lÃ  lá»—i táº¡m thá»i; cÃ¡c mÃ£ 4xx cÃ²n láº¡i (401/403/404) lÃ 
-            // lá»—i tháº­t, gá»i láº¡i cÅ©ng khÃ´ng Ã­ch gÃ¬.
+            // 408/429/5xx là lỗi tạm thời; các mã 4xx còn lại (401/403/404) là
+            // lỗi thật, gọi lại cũng không ích gì.
             return status === 408 || status === 429 || status >= 500;
         }
-        // "Network error", "Request timeout", lá»—i parse JSON: Ä‘á»u Ä‘Ã¡ng thá»­ láº¡i.
+        // "Network error", "Request timeout", lỗi parse JSON: đều đáng thử lại.
         return true;
     }
 
@@ -634,11 +634,11 @@
             datetime.appendChild(weather);
         }
 
-        weather.setAttribute("aria-label", "Thá»i tiáº¿t hiá»‡n táº¡i táº¡i " + WEATHER_LOCATION_NAME);
+        weather.setAttribute("aria-label", "Thời tiết hiện tại tại " + WEATHER_LOCATION_NAME);
 
-        // THAY Äá»”I Cáº¤U TRÃšC á»ž ÄÃ‚Y: Ãp dá»¥ng bá»‘ cá»¥c dá»c (column) cÄƒng pháº£i.
-        // Cá»¥m 1 (Icon + Nhiá»‡t Ä‘á»™) xáº¿p ngang hÃ ng
-        // Cá»¥m 2 (MÃ´ táº£) náº±m dÆ°á»›i cÃ¹ng.
+        // THAY ĐỔI CẤU TRÚC Ở ĐÂY: Áp dụng bố cục dọc (column) căng phải.
+        // Cụm 1 (Icon + Nhiệt độ) xếp ngang hàng
+        // Cụm 2 (Mô tả) nằm dưới cùng.
         if (!document.getElementById("weather-icon") || 
             !document.getElementById("weather-description") || 
             !document.getElementById("weather-temp")) {
@@ -670,17 +670,17 @@
 
     function getWeatherDescription(code, isDay) {
         code = parseInt(code, 10);
-        if (code === 0) return { text: isDay ? "Trá»i náº¯ng" : "Trá»i quang" };
-        if (code === 1) return { text: isDay ? "Ãt mÃ¢y" : "ÄÃªm Ã­t mÃ¢y" };
-        if (code === 2) return { text: isDay ? "MÃ¢y ráº£i rÃ¡c" : "ÄÃªm cÃ³ mÃ¢y" };
-        if (code === 3) return { text: "Nhiá»u mÃ¢y" };
-        if (code === 45 || code === 48) return { text: "SÆ°Æ¡ng mÃ¹" };
-        if (code >= 51 && code <= 67) return { text: "MÆ°a" };
-        if (code >= 71 && code <= 77) return { text: "Tuyáº¿t" };
-        if (code === 80 || code === 81 || code === 82) return { text: "MÆ°a rÃ o" };
-        if (code === 85 || code === 86) return { text: "MÆ°a tuyáº¿t" };
-        if (code === 95 || code === 96 || code === 99) return { text: "DÃ´ng bÃ£o" };
-        return { text: "Thá»i tiáº¿t hiá»‡n táº¡i" };
+        if (code === 0) return { text: isDay ? "Trời nắng" : "Trời quang" };
+        if (code === 1) return { text: isDay ? "Ít mây" : "Đêm ít mây" };
+        if (code === 2) return { text: isDay ? "Mây rải rác" : "Đêm có mây" };
+        if (code === 3) return { text: "Nhiều mây" };
+        if (code === 45 || code === 48) return { text: "Sương mù" };
+        if (code >= 51 && code <= 67) return { text: "Mưa" };
+        if (code >= 71 && code <= 77) return { text: "Tuyết" };
+        if (code === 80 || code === 81 || code === 82) return { text: "Mưa rào" };
+        if (code === 85 || code === 86) return { text: "Mưa tuyết" };
+        if (code === 95 || code === 96 || code === 99) return { text: "Dông bão" };
+        return { text: "Thời tiết hiện tại" };
     }
 
     function buildWeatherUrl() {
@@ -715,7 +715,7 @@
         if (state === "loading") {
             if (icon) icon.innerHTML = '<svg viewBox="0 0 64 64" class="weather-svg weather-loader" aria-hidden="true"><circle cx="32" cy="32" r="18" fill="none"></circle></svg>';
             if (temp) temp.textContent = "";
-            if (description) description.textContent = message || "Äang cáº­p nháº­tâ€¦";
+            if (description) description.textContent = message || "Đang cập nhật…";
             weather.style.display = "flex";
             return;
         }
@@ -723,7 +723,7 @@
         if (state === "error") {
             if (icon) icon.innerHTML = getWeatherIconMarkup(3, true);
             if (temp) temp.textContent = "";
-            if (description) description.textContent = message || "KhÃ´ng cÃ³ dá»¯ liá»‡u";
+            if (description) description.textContent = message || "Không có dữ liệu";
             weather.style.display = "flex";
             return;
         }
@@ -732,13 +732,13 @@
     }
 
     function renderWeather(data, fromCache) {
-        if (!data || !data.current) { setWeatherState("error", "KhÃ´ng cÃ³ dá»¯ liá»‡u"); return; }
+        if (!data || !data.current) { setWeatherState("error", "Không có dữ liệu"); return; }
         var current = data.current;
         var temperature = Number(current.temperature_2m);
         var weatherCode = Number(current.weather_code);
         var isDay = Number(current.is_day) !== 0;
 
-        if (!isFinite(temperature) || !isFinite(weatherCode)) { setWeatherState("error", "KhÃ´ng cÃ³ dá»¯ liá»‡u"); return; }
+        if (!isFinite(temperature) || !isFinite(weatherCode)) { setWeatherState("error", "Không có dữ liệu"); return; }
         var description = getWeatherDescription(weatherCode, isDay);
         var weather = ensureWeatherElement(); if (!weather) return;
 
@@ -747,11 +747,11 @@
         var descriptionElement = document.getElementById("weather-description");
 
         if (icon) icon.innerHTML = getWeatherIconMarkup(weatherCode, isDay);
-        if (temp) { temp.textContent = Math.round(temperature) + "Â°C"; temp.title = WEATHER_LOCATION_NAME + (fromCache ? " Â· dá»¯ liá»‡u Ä‘Ã£ lÆ°u" : ""); }
-        if (descriptionElement) { descriptionElement.textContent = description.text; descriptionElement.title = WEATHER_LOCATION_NAME + (fromCache ? " Â· dá»¯ liá»‡u Ä‘Ã£ lÆ°u" : ""); }
+        if (temp) { temp.textContent = Math.round(temperature) + "°C"; temp.title = WEATHER_LOCATION_NAME + (fromCache ? " · dữ liệu đã lưu" : ""); }
+        if (descriptionElement) { descriptionElement.textContent = description.text; descriptionElement.title = WEATHER_LOCATION_NAME + (fromCache ? " · dữ liệu đã lưu" : ""); }
 
         weather.className = "weather weather-ready";
-        weather.setAttribute("aria-label", "Thá»i tiáº¿t " + Math.round(temperature) + " Ä‘á»™ C - " + description.text + " táº¡i " + WEATHER_LOCATION_NAME);
+        weather.setAttribute("aria-label", "Thời tiết " + Math.round(temperature) + " độ C - " + description.text + " tại " + WEATHER_LOCATION_NAME);
         weather.style.display = "flex";
     }
 
@@ -811,13 +811,13 @@
         requestJson(WEATHER_FALLBACK_URL, 8000, function (data) {
             var normalized = normalizeWttrResponse(data);
             if (normalized) { saveWeatherCache(normalized); renderWeather(normalized, false); }
-            else { setWeatherState("error", "KhÃ´ng Ä‘á»c Ä‘Æ°á»£c dá»¯ liá»‡u"); }
+            else { setWeatherState("error", "Không đọc được dữ liệu"); }
             weatherRequestInProgress = false;
         }, function () {
             weatherRequestInProgress = false;
             var cached = readWeatherCache();
             if (cached) renderWeather(cached.data, true);
-            else setWeatherState("error", "KhÃ´ng thá»ƒ cáº­p nháº­t");
+            else setWeatherState("error", "Không thể cập nhật");
         });
     }
 
@@ -833,7 +833,7 @@
         var cached = readWeatherCache();
         if (!force && isWeatherCacheFresh(cached)) { renderWeather(cached.data, true); return; }
         weatherRequestInProgress = true;
-        setWeatherState("loading", "Äang cáº­p nháº­tâ€¦");
+        setWeatherState("loading", "Đang cập nhật…");
         requestWeather();
     }
 
@@ -845,7 +845,7 @@
         canvas.width = 128; canvas.height = 128;
         var ctx = canvas.getContext("2d"); if (!ctx) return "";
         ctx.fillStyle = "#202020"; ctx.fillRect(0, 0, 128, 128);
-        var firstLetter = String(name || "?").replace(/[^a-zA-Z0-9Ã€-á»¹]/g, "").charAt(0).toUpperCase();
+        var firstLetter = String(name || "?").replace(/[^a-zA-Z0-9À-ỹ]/g, "").charAt(0).toUpperCase();
         ctx.fillStyle = "#ffffff"; ctx.font = "bold 60px Arial";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(firstLetter || "?", 64, 64);
@@ -972,7 +972,7 @@
             var id = apps[i] && apps[i].id, selected = !!(id && selectedAppIds[id]);
             buttons[i].classList.toggle("selected", selected);
             var mark = buttons[i].querySelector(".multi-check");
-            if (mark) mark.textContent = selected ? "âœ“" : "";
+            if (mark) mark.textContent = selected ? "✓" : "";
         }
     }
 
@@ -992,7 +992,7 @@
                 icon.onerror = function () {
                     if (isBuiltinMovieApp(item)) {
                         this.style.visibility = "hidden";
-                        showToast("KhÃ´ng tÃ¬m tháº¥y icon Phim.png");
+                        showToast("Không tìm thấy icon Phim.png");
                         return;
                     }
                     if (this.getAttribute("data-fallback") === "1") return;
@@ -1001,7 +1001,7 @@
 
                 var name = document.createElement("b"); name.textContent = item.name;
                 var check = document.createElement("span"); check.className = "multi-check";
-                var favBadge = document.createElement("span"); favBadge.className = "favorite-badge"; favBadge.textContent = "â¤ï¸";
+                var favBadge = document.createElement("span"); favBadge.className = "favorite-badge"; favBadge.textContent = "❤️";
                 if (!fav) favBadge.style.display = "none";
 
                 button.appendChild(icon); button.appendChild(name);
@@ -1029,7 +1029,7 @@
     function toggleSelectedCurrentApp() { if (!isMultiSelectMode || !apps[index] || isBuiltinMovieApp(apps[index])) return; var id = apps[index].id; if (selectedAppIds[id]) delete selectedAppIds[id]; else selectedAppIds[id] = true; updateSelectedVisuals(); }
     function deleteSelectedApps() {
         var ids = Object.keys(selectedAppIds).filter(function(id) { return selectedAppIds[id] && !isBuiltinMovieAppId(id); });
-        if (ids.length === 0) { showToast("ChÆ°a chá»n á»©ng dá»¥ng nÃ o"); return; }
+        if (ids.length === 0) { showToast("Chưa chọn ứng dụng nào"); return; }
         addToHidden(ids);
         var nextApps = []; for (var i = 0; i < apps.length; i++) { if (ids.indexOf(apps[i].id) === -1) nextApps.push(apps[i]); }
         apps = nextApps; saveAppOrder(); selectedAppIds = {}; dropMultiSelectMode(); closeActionMenu();
@@ -1048,16 +1048,16 @@
         var menu = ensureActionMenu(); menu.innerHTML = "";
         var currentItem = apps[index];
         var currentIsMovie = isBuiltinMovieApp(currentItem);
-        var favLabel = currentIsMovie ? "Favorite cá»‘ Ä‘á»‹nh" : ((currentItem && isFavorite(currentItem.id)) ? "Bá» Favorite" : "Favorite");
+        var favLabel = currentIsMovie ? "Favorite cố định" : ((currentItem && isFavorite(currentItem.id)) ? "Bỏ Favorite" : "Favorite");
         var favoriteAction = currentIsMovie ? handlePermanentFavoriteAction : handleToggleFavoriteAction;
         var currentSortMode = readJson(SORT_MODE_KEY, "name");
-        var sortLabel = currentSortMode === "name" ? "Sáº¯p xáº¿p theo tÃªn" : "Sáº¯p xáº¿p theo Ä‘á»‹nh dáº¡ng";
+        var sortLabel = currentSortMode === "name" ? "Sắp xếp theo tên" : "Sắp xếp theo định dạng";
         var sortAction = currentSortMode === "name" ? handleAutoSortByName : handleAutoSortByFormat;
         var items = [
-            { label: "Di chuyá»ƒn", action: enterMoveMode }, { label: "Chá»n nhiá»u", action: enterMultiSelectMode },
-            { label: favLabel, action: favoriteAction }, { label: "XÃ³a", action: deleteCurrentApp },
+            { label: "Di chuyển", action: enterMoveMode }, { label: "Chọn nhiều", action: enterMultiSelectMode },
+            { label: favLabel, action: favoriteAction }, { label: "Xóa", action: deleteCurrentApp },
             { label: "Update list", action: updateList }, { label: sortLabel, action: sortAction },
-            { label: "Há»§y", action: closeActionMenu }
+            { label: "Hủy", action: closeActionMenu }
         ];
 
         for (var i = 0; i < items.length; i++) {
@@ -1071,7 +1071,7 @@
 
     function handlePermanentFavoriteAction() {
         closeActionMenu();
-        showToast("Phim luÃ´n lÃ  Favorite");
+        showToast("Phim luôn là Favorite");
         focusApp();
     }
 
@@ -1080,7 +1080,7 @@
         toggleFavorite(item.id); var currentAppId = item.id; sortInstalledApps();
         var newIndex = 0; for (var i = 0; i < apps.length; i++) { if (apps[i].id === currentAppId) { newIndex = i; break; } }
         index = newIndex; saveAppOrder(); closeActionMenu(); createApps(); focusApp();
-        showToast(isFavorite(currentAppId) ? "ÄÃ£ thÃªm vÃ o Favorite â¤ï¸" : "ÄÃ£ gá»¡ khá»i Favorite");
+        showToast(isFavorite(currentAppId) ? "Đã thêm vào Favorite ❤️" : "Đã gỡ khỏi Favorite");
     }
 
     function handleAutoSortByName() {
@@ -1094,7 +1094,7 @@
         });
         apps = favorites.concat(nonFavorites); putBuiltinMovieFirst(); saveAppOrder(); writeJson(SORT_MODE_KEY, "format");
         if (currentAppId) { for (var j = 0; j < apps.length; j++) { if (apps[j].id === currentAppId) { index = j; break; } } } else { index = 0; }
-        closeActionMenu(); createApps(); focusApp(); showToast("ÄÃ£ sáº¯p xáº¿p á»©ng dá»¥ng theo tÃªn");
+        closeActionMenu(); createApps(); focusApp(); showToast("Đã sắp xếp ứng dụng theo tên");
     }
 
     function isVerifiedAppStoreApp(appId) {
@@ -1118,7 +1118,7 @@
         }
         apps = favorites.concat(appStoreApps, otherApps); putBuiltinMovieFirst(); saveAppOrder(); writeJson(SORT_MODE_KEY, "name");
         if (currentAppId) { for (var j = 0; j < apps.length; j++) { if (apps[j].id === currentAppId) { index = j; break; } } } else { index = 0; }
-        closeActionMenu(); createApps(); focusApp(); showToast("ÄÃ£ sáº¯p xáº¿p theo Ä‘á»‹nh dáº¡ng");
+        closeActionMenu(); createApps(); focusApp(); showToast("Đã sắp xếp theo định dạng");
     }
 
     function positionActionMenu() {
@@ -1155,7 +1155,7 @@
 
     function deleteCurrentApp() {
         var item = apps[index]; if (!item || !item.id) return;
-        if (isBuiltinMovieApp(item)) { closeActionMenu(); showToast("KhÃ´ng thá»ƒ xÃ³a á»©ng dá»¥ng Phim"); focusApp(); return; }
+        if (isBuiltinMovieApp(item)) { closeActionMenu(); showToast("Không thể xóa ứng dụng Phim"); focusApp(); return; }
         addToHidden([item.id]); apps.splice(index, 1); saveAppOrder();
         closeActionMenu(); if (index >= apps.length) index = Math.max(0, apps.length - 1);
         createApps(); focusApp();
@@ -1164,16 +1164,16 @@
     function updateList() {
         closeActionMenu(); dropMultiSelectMode(); isMovingApp = false; selectedAppIds = {};
         loadInstalledApps(function (ok) {
-            if (!ok) { showToast("KhÃ´ng thá»ƒ cáº­p nháº­t danh sÃ¡ch"); return; }
+            if (!ok) { showToast("Không thể cập nhật danh sách"); return; }
             if (index >= apps.length) index = Math.max(0, apps.length - 1);
-            createApps(); focusApp(); showToast("ÄÃ£ quÃ©t vÃ  Ä‘á»“ng bá»™ láº¡i danh sÃ¡ch tá»« TV");
+            createApps(); focusApp(); showToast("Đã quét và đồng bộ lại danh sách từ TV");
         });
     }
 
     function showMultiSelectBar() {
         var bar = document.getElementById("bintv-multi-bar");
         if (!bar) { bar = document.createElement("div"); bar.id = "bintv-multi-bar"; document.body.appendChild(bar); }
-        bar.innerHTML = '<span class="multi-title">ÄÃ£ chá»n: 0</span><span class="multi-help">OK: Chá»n/Bá» chá»n</span><button class="multi-action" data-action="delete">XÃ³a Ä‘Ã£ chá»n</button><button class="multi-action" data-action="cancel">Há»§y</button>';
+        bar.innerHTML = '<span class="multi-title">Đã chọn: 0</span><span class="multi-help">OK: Chọn/Bỏ chọn</span><button class="multi-action" data-action="delete">Xóa đã chọn</button><button class="multi-action" data-action="cancel">Hủy</button>';
         var controls = bar.querySelectorAll(".multi-action");
         for (var i = 0; i < controls.length; i++) {
             controls[i].addEventListener("click", function () {
@@ -1187,7 +1187,7 @@
     function updateMultiSelectBar() {
         var bar = document.getElementById("bintv-multi-bar"); if (!bar) return;
         var count = Object.keys(selectedAppIds).filter(function(id) { return selectedAppIds[id]; }).length;
-        var title = bar.querySelector(".multi-title"); if (title) title.textContent = "ÄÃ£ chá»n: " + count;
+        var title = bar.querySelector(".multi-title"); if (title) title.textContent = "Đã chọn: " + count;
     }
 
     function closeMultiSelectBar() { var bar = document.getElementById("bintv-multi-bar"); if (bar && bar.parentNode) bar.parentNode.removeChild(bar); }
@@ -1195,8 +1195,8 @@
     function showMultiSelectMenu() {
         var menu = ensureActionMenu(); menu.innerHTML = "";
         var items = [
-            { label: "XÃ³a Ä‘Ã£ chá»n", action: deleteSelectedApps },
-            { label: "Há»§y", action: function() { selectedAppIds = {}; dropMultiSelectMode(); createApps(); focusApp(); closeActionMenu(); } }
+            { label: "Xóa đã chọn", action: deleteSelectedApps },
+            { label: "Hủy", action: function() { selectedAppIds = {}; dropMultiSelectMode(); createApps(); focusApp(); closeActionMenu(); } }
         ];
         for (var i = 0; i < items.length; i++) {
             (function (item) {
@@ -1393,12 +1393,12 @@
         var modal = document.getElementById("bintv-exit-modal");
         if (modal) return modal;
         modal = document.createElement("div"); modal.id = "bintv-exit-modal";
-        // [JVHD-VIP2 2026-09] Báº£n Ä‘á»™c láº­p dÃ¹ng tÃªn JVHD trÃªn há»™p
-        // thoáº¡i thoÃ¡t (báº£n BinTV gá»‘c giá»¯ nguyÃªn chá»¯ BinTV nhÆ° cÅ©).
-        // [JVHD-VIP2 2026-09] Báº£n Ä‘á»™c láº­p Ä‘Ã£ Ä‘á»•i tÃªn á»©ng dá»¥ng thÃ nh "JVHD Vip2"
-        // (khá»›p @string/app_name), nÃªn há»™p thoáº¡i thoÃ¡t dÃ¹ng Ä‘Ãºng tÃªn má»›i.
+        // [JVHD-VIP2 2026-09] Bản độc lập dùng tên JVHD trên hộp
+        // thoại thoát (bản BinTV gốc giữ nguyên chữ BinTV như cũ).
+        // [JVHD-VIP2 2026-09] Bản độc lập đã đổi tên ứng dụng thành "JVHD Vip2"
+        // (khớp @string/app_name), nên hộp thoại thoát dùng đúng tên mới.
         var exitBrand = JVHD_STANDALONE ? "JVHD Vip2" : "JVHD";
-        modal.innerHTML = '<div class="bintv-exit-backdrop"></div><div class="bintv-exit-dialog" role="dialog" aria-modal="true"><div class="bintv-exit-title">ThoÃ¡t ' + exitBrand + '?</div><div class="bintv-exit-message">QuÃ©t dá»n ' + exitBrand + ' vÃ  Ä‘Ã³ng cÃ¡c á»©ng dá»¥ng Ä‘Ã£ má»Ÿ, hoáº·c chá»‰ thoÃ¡t ' + exitBrand + '.</div><div class="bintv-exit-actions"><button type="button" class="bintv-exit-button" data-exit-action="scan">QuÃ©t</button><button type="button" class="bintv-exit-button" data-exit-action="exit">ThoÃ¡t</button><button type="button" class="bintv-exit-button" data-exit-action="cancel">Há»§y</button></div></div>';
+        modal.innerHTML = '<div class="bintv-exit-backdrop"></div><div class="bintv-exit-dialog" role="dialog" aria-modal="true"><div class="bintv-exit-title">Thoát ' + exitBrand + '?</div><div class="bintv-exit-message">Quét dọn ' + exitBrand + ' và đóng các ứng dụng đã mở, hoặc chỉ thoát ' + exitBrand + '.</div><div class="bintv-exit-actions"><button type="button" class="bintv-exit-button" data-exit-action="scan">Quét</button><button type="button" class="bintv-exit-button" data-exit-action="exit">Thoát</button><button type="button" class="bintv-exit-button" data-exit-action="cancel">Hủy</button></div></div>';
         document.body.appendChild(modal);
         var controls = modal.querySelectorAll(".bintv-exit-button");
         for (var i = 0; i < controls.length; i++) {
@@ -1442,8 +1442,8 @@
             if (index >= apps.length) index = apps.length - 1;
         }
         focusApp();
-        // [JVHD-VIP2 2026-09] Báº£n Ä‘á»™c láº­p: "Há»§y" thoÃ¡t dialog nhÆ°ng
-        // khÃ´ng cÃ³ launcher Ä‘á»ƒ quay vá» -> má»Ÿ láº¡i cá»•ng PIN JVHD (khÃ´ng deadlock).
+        // [JVHD-VIP2 2026-09] Bản độc lập: "Hủy" thoát dialog nhưng
+        // không có launcher để quay về -> mở lại cổng PIN JVHD (không deadlock).
         if (JVHD_STANDALONE && wasOpen && !jvhdScreenOpen && !jvhdPinOpen && !moviePlayerOpen && !jvhdPlayerSession) setTimeout(launchBuiltinJvhd, 0);
     }
 
@@ -1521,10 +1521,10 @@
     function getMovieRequestErrorMessage(prefix, error) {
         var detail = String((error && error.message) || "");
         var errorName = String((error && error.name) || "");
-        if (detail.toLowerCase().indexOf("timeout") !== -1) return prefix + ": yÃªu cáº§u quÃ¡ thá»i gian";
-        if (detail.indexOf("HTTP ") === 0) return prefix + ": lá»—i " + detail;
-        if (errorName === "SyntaxError" || detail.toLowerCase().indexOf("json") !== -1) return prefix + ": JSON khÃ´ng há»£p lá»‡";
-        return prefix + ": khÃ´ng thá»ƒ káº¿t ná»‘i";
+        if (detail.toLowerCase().indexOf("timeout") !== -1) return prefix + ": yêu cầu quá thời gian";
+        if (detail.indexOf("HTTP ") === 0) return prefix + ": lỗi " + detail;
+        if (errorName === "SyntaxError" || detail.toLowerCase().indexOf("json") !== -1) return prefix + ": JSON không hợp lệ";
+        return prefix + ": không thể kết nối";
     }
 
     function extractMovieTargetUrl(data) {
@@ -1562,7 +1562,7 @@
             input.setAttribute("inputmode", "text");
             input.setAttribute("enterkeyhint", "search");
             input.setAttribute("spellcheck", "true");
-            input.setAttribute("aria-label", "TÃªn phim cáº§n tÃ¬m báº±ng tiáº¿ng Viá»‡t");
+            input.setAttribute("aria-label", "Tên phim cần tìm bằng tiếng Việt");
         } catch (inputLanguageError) {}
     }
 
@@ -1582,20 +1582,20 @@
         }, 120);
     }
 
-    // [BinTV TOUCH 2026-08] Äiá»u khiá»ƒn báº±ng cáº£m á»©ng cho trÃ¬nh phÃ¡t video: trÃªn mÃ¡y
-    // tÃ­nh báº£ng/Ä‘iá»‡n thoáº¡i Android khÃ´ng cÃ³ remote hay bÃ n phÃ­m váº­t lÃ½, ngÆ°á»i dÃ¹ng
-    // khÃ´ng thá»ƒ má»Ÿ timeline Ä‘á»ƒ tua hay chá»n cháº¥t lÆ°á»£ng. Giáº£i phÃ¡p: má»i cÃº cháº¡m
-    // Ä‘Æ°á»£c bÆ¡m thÃ nh Sá»° KIá»†N PHÃM áº¢O Ä‘i qua Ä‘Ãºng trÃ¬nh xá»­ lÃ½ keydown/keyup hiá»‡n
-    // cÃ³ cá»§a app nÃªn hÃ nh vi 100% giá»‘ng báº¥m remote:
-    //   - GIá»® ~1s Ná»¬A TRÃI mÃ n hÃ¬nh  -> giá»¯ phÃ­m <-  (tua lÃ¹i, timeline tÄƒng dáº§n)
-    //   - GIá»® ~1s Ná»¬A PHáº¢I mÃ n hÃ¬nh  -> giá»¯ phÃ­m ->  (tua tiáº¿n)
-    //   - GIá»® ~1s GIá»®A-TRÃŠN          -> phÃ­m ^     (má»Ÿ danh sÃ¡ch cháº¥t lÆ°á»£ng/phá»¥ Ä‘á»)
-    //   - GIá»® ~1s GIá»®A-DÆ¯á»šI          -> phÃ­m v     (danh sÃ¡ch táº­p)
-    //   - CHáº M NHANH (nhá» hÆ¡n 1s)    -> phÃ­m OK    (táº¡m dá»«ng/tiáº¿p tá»¥c, chá»n menu)
-    // Giá»¯ trÃ¡i/pháº£i cÃ²n tá»± láº·p phÃ­m (auto-repeat) nhÆ° remote tháº­t: giá»¯ cÃ ng lÃ¢u
-    // bÆ°á»›c tua cÃ ng lá»›n; THáº¢ TAY = keyup -> thá»±c hiá»‡n tua Ä‘Ãºng vá»‹ trÃ­ Ä‘Ã£ xem.
-    // Cháº¡m lÃªn cÃ¡c nÃºt/menu (cháº¥t lÆ°á»£ng, táº­p, phá»¥ Ä‘á») váº«n Ä‘á»ƒ trÃ¬nh duyá»‡t xá»­ lÃ½
-    // click nhÆ° thÆ°á»ng nÃªn khÃ´ng phÃ¡ giao diá»‡n chuá»—i hiá»‡n cÃ³.
+    // [BinTV TOUCH 2026-08] Điều khiển bằng cảm ứng cho trình phát video: trên máy
+    // tính bảng/điện thoại Android không có remote hay bàn phím vật lý, người dùng
+    // không thể mở timeline để tua hay chọn chất lượng. Giải pháp: mọi cú chạm
+    // được bơm thành SỰ KIỆN PHÍM ẢO đi qua đúng trình xử lý keydown/keyup hiện
+    // có của app nên hành vi 100% giống bấm remote:
+    //   - GIỮ ~1s NỬA TRÁI màn hình  -> giữ phím <-  (tua lùi, timeline tăng dần)
+    //   - GIỮ ~1s NỬA PHẢI màn hình  -> giữ phím ->  (tua tiến)
+    //   - GIỮ ~1s GIỮA-TRÊN          -> phím ^     (mở danh sách chất lượng/phụ đề)
+    //   - GIỮ ~1s GIỮA-DƯỚI          -> phím v     (danh sách tập)
+    //   - CHẠM NHANH (nhỏ hơn 1s)    -> phím OK    (tạm dừng/tiếp tục, chọn menu)
+    // Giữ trái/phải còn tự lặp phím (auto-repeat) như remote thật: giữ càng lâu
+    // bước tua càng lớn; THẢ TAY = keyup -> thực hiện tua đúng vị trí đã xem.
+    // Chạm lên các nút/menu (chất lượng, tập, phụ đề) vẫn để trình duyệt xử lý
+    // click như thường nên không phá giao diện chuỗi hiện có.
     var MOVIE_TOUCH_HOLD_DELAY = 1000;
     var MOVIE_TOUCH_REPEAT_INTERVAL = 260;
     var MOVIE_TOUCH_MOVE_SLOP = 30;
@@ -1663,7 +1663,7 @@
             try { interactive = !!(target && target.closest && target.closest(MOVIE_TOUCH_INTERACTIVE_SELECTOR)); } catch (selectorError) {}
             if (!movieTouchHintShown) {
                 movieTouchHintShown = true;
-                showToast("Cáº£m á»©ng: giá»¯ trÃ¡i/pháº£i Ä‘á»ƒ tua Â· giá»¯ giá»¯a-trÃªn: cháº¥t lÆ°á»£ng Â· cháº¡m nhanh: táº¡m dá»«ng/tiáº¿p tá»¥c");
+                showToast("Cảm ứng: giữ trái/phải để tua · giữ giữa-trên: chất lượng · chạm nhanh: tạm dừng/tiếp tục");
             }
             var tracker = {
                 id: touch.identifier,
@@ -1676,7 +1676,7 @@
                 repeatTimer: null
             };
             movieTouchTracker = tracker;
-            if (tracker.interactive) return; // cháº¡m lÃªn nÃºt/menu: Ä‘á»ƒ click tá»± xá»­ lÃ½
+            if (tracker.interactive) return; // chạm lên nút/menu: để click tự xử lý
             tracker.holdTimer = setTimeout(function () {
                 if (movieTouchTracker !== tracker || tracker.interactive) return;
                 tracker.fired = true;
@@ -1695,7 +1695,7 @@
             if (!tracker) return;
             var touch = trackerTouch(event, "touches");
             if (!touch) return;
-            if (tracker.fired) return; // Ä‘ang giá»¯ ->/-> Ä‘á»ƒ tua: giá»¯ nguyÃªn Ä‘áº¿n khi tháº£
+            if (tracker.fired) return; // đang giữ ->/-> để tua: giữ nguyên đến khi thả
             var deltaX = touch.clientX - tracker.startX, deltaY = touch.clientY - tracker.startY;
             if (Math.sqrt(deltaX * deltaX + deltaY * deltaY) > MOVIE_TOUCH_MOVE_SLOP) cancelMovieTouchTracker(false);
         }, { passive: true });
@@ -1708,12 +1708,12 @@
             var wasFired = tracker.fired;
             var interactive = tracker.interactive;
             var key = tracker.key;
-            cancelMovieTouchTracker(wasFired); // tháº£ tay -> keyup -> thá»±c hiá»‡n tua
+            cancelMovieTouchTracker(wasFired); // thả tay -> keyup -> thực hiện tua
             if (wasFired || interactive || !key) return;
-            // Äang má»Ÿ menu (cháº¥t lÆ°á»£ng/phá»¥ Ä‘á»/táº­p): cháº¡m ra vÃ¹ng trá»‘ng khÃ´ng tá»±
-            // "OK" Ä‘á»ƒ trÃ¡nh vÃ´ tÃ¬nh chá»n nháº§m; ngÆ°á»i dÃ¹ng cháº¡m tháº³ng vÃ o lá»±a chá»n.
+            // Đang mở menu (chất lượng/phụ đề/tập): chạm ra vùng trống không tự
+            // "OK" để tránh vô tình chọn nhầm; người dùng chạm thẳng vào lựa chọn.
             if (jvhdQualitySelectorOpen || movieSubtitleMenuOpen || moviePlayerEpisodeMenuOpen) return;
-            dispatchMovieTouchKey("keydown", "Enter"); // cháº¡m nhanh = phÃ­m OK
+            dispatchMovieTouchKey("keydown", "Enter"); // chạm nhanh = phím OK
             dispatchMovieTouchKey("keyup", "Enter");
         });
 
@@ -1728,7 +1728,7 @@
         if (!browser) {
             browser = document.createElement("div");
             browser.id = "bintv-movie-browser";
-            browser.innerHTML = '<div class="movie-browser-header"><div class="movie-browser-title">Phim</div><div id="bintv-movie-filters" class="movie-filter-bar"><button type="button" class="movie-filter-button" data-movie-filter="all">Táº¥t cáº£</button><button id="bintv-movie-search-button" type="button" class="movie-search-button" aria-label="TÃ¬m kiáº¿m phim"><span class="movie-search-button-mic">ðŸ”</span><span>TÃ¬m kiáº¿m</span></button><button id="bintv-movie-filter-menu-button" type="button" class="movie-filter-button" data-movie-filter="filter-menu">Lá»c Phim</button></div><div id="bintv-movie-catalog-title" class="movie-browser-catalog-title"></div></div><div class="movie-browser-body"><div id="bintv-movie-catalogs" class="movie-catalogs"></div><div class="movie-content"><div id="bintv-movie-status" class="movie-status"></div><div id="bintv-movie-grid" class="movie-grid"></div></div></div><div id="bintv-movie-search" class="movie-search-overlay"><div class="movie-search-dialog"><div class="movie-search-title">TÃ¬m kiáº¿m phim</div><div id="bintv-movie-search-status" class="movie-search-status">Nháº­p tÃªn phim báº±ng bÃ n phÃ­m TV</div><input id="bintv-movie-search-input" class="movie-search-input" type="text" inputmode="text" lang="vi-VN" xml:lang="vi-VN" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="true" placeholder="Nháº­p tÃªn phim..." aria-label="TÃªn phim cáº§n tÃ¬m báº±ng tiáº¿ng Viá»‡t"><div class="movie-search-actions"><button id="bintv-movie-search-keyboard" type="button" class="movie-search-action movie-search-keyboard" data-search-index="1"><span class="movie-search-keyboard-icon">âŒ¨</span> BÃ n PhÃ­m</button><button id="bintv-movie-search-submit" type="button" class="movie-search-action" data-search-index="2">TÃ¬m kiáº¿m</button></div><div class="movie-search-help">â†/â†’: Chá»n Â· OK: XÃ¡c nháº­n Â· Back: ÄÃ³ng</div></div></div><div id="bintv-movie-filter-menu" class="movie-filter-menu"><div class="movie-filter-menu-dialog"><div class="movie-filter-menu-title">Lá»c Phim</div><div id="bintv-movie-filter-menu-list" class="movie-filter-menu-list"></div><div class="movie-filter-menu-help">â†‘/â†“: Chá»n Â· OK: Ãp dá»¥ng Â· Back: ÄÃ³ng</div></div></div><div id="bintv-movie-episodes" class="movie-episodes"><div class="movie-episodes-dialog"><div id="bintv-movie-episodes-title" class="movie-episodes-title">Chá»n táº­p</div><div id="bintv-movie-episodes-list" class="movie-episodes-list"></div><div class="movie-episodes-help">â†/â†’/â†‘/â†“: Chá»n táº­p Â· OK: PhÃ¡t Â· Back: Quay láº¡i</div></div></div>';
+            browser.innerHTML = '<div class="movie-browser-header"><div class="movie-browser-title">Phim</div><div id="bintv-movie-filters" class="movie-filter-bar"><button type="button" class="movie-filter-button" data-movie-filter="all">Tất cả</button><button id="bintv-movie-search-button" type="button" class="movie-search-button" aria-label="Tìm kiếm phim"><span class="movie-search-button-mic">🔍</span><span>Tìm kiếm</span></button><button id="bintv-movie-filter-menu-button" type="button" class="movie-filter-button" data-movie-filter="filter-menu">Lọc Phim</button></div><div id="bintv-movie-catalog-title" class="movie-browser-catalog-title"></div></div><div class="movie-browser-body"><div id="bintv-movie-catalogs" class="movie-catalogs"></div><div class="movie-content"><div id="bintv-movie-status" class="movie-status"></div><div id="bintv-movie-grid" class="movie-grid"></div></div></div><div id="bintv-movie-search" class="movie-search-overlay"><div class="movie-search-dialog"><div class="movie-search-title">Tìm kiếm phim</div><div id="bintv-movie-search-status" class="movie-search-status">Nhập tên phim bằng bàn phím TV</div><input id="bintv-movie-search-input" class="movie-search-input" type="text" inputmode="text" lang="vi-VN" xml:lang="vi-VN" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="true" placeholder="Nhập tên phim..." aria-label="Tên phim cần tìm bằng tiếng Việt"><div class="movie-search-actions"><button id="bintv-movie-search-keyboard" type="button" class="movie-search-action movie-search-keyboard" data-search-index="1"><span class="movie-search-keyboard-icon">⌨</span> Bàn Phím</button><button id="bintv-movie-search-submit" type="button" class="movie-search-action" data-search-index="2">Tìm kiếm</button></div><div class="movie-search-help">←/→: Chọn · OK: Xác nhận · Back: Đóng</div></div></div><div id="bintv-movie-filter-menu" class="movie-filter-menu"><div class="movie-filter-menu-dialog"><div class="movie-filter-menu-title">Lọc Phim</div><div id="bintv-movie-filter-menu-list" class="movie-filter-menu-list"></div><div class="movie-filter-menu-help">↑/↓: Chọn · OK: Áp dụng · Back: Đóng</div></div></div><div id="bintv-movie-episodes" class="movie-episodes"><div class="movie-episodes-dialog"><div id="bintv-movie-episodes-title" class="movie-episodes-title">Chọn tập</div><div id="bintv-movie-episodes-list" class="movie-episodes-list"></div><div class="movie-episodes-help">←/→/↑/↓: Chọn tập · OK: Phát · Back: Quay lại</div></div></div>';
             document.body.appendChild(browser);
             var filterButtons = browser.querySelectorAll(".movie-filter-button");
             movieFilterButtonElements = filterButtons;
@@ -1773,10 +1773,10 @@
         if (!player) {
             player = document.createElement("div");
             player.id = "bintv-movie-player";
-            player.innerHTML = '<object id="bintv-movie-avplayer" type="application/avplayer"></object><video id="bintv-movie-html5-player"></video><div id="bintv-movie-subtitle-text" class="movie-subtitle-text"></div><div class="movie-player-overlay"><div id="bintv-movie-player-title" class="movie-player-title"></div><div id="bintv-movie-player-status" class="movie-player-status">Äang chuáº©n bá»‹ phÃ¡tâ€¦</div></div><div id="bintv-movie-seek-timeline" class="movie-seek-timeline" aria-hidden="true"><div class="movie-seek-timeline-times"><span id="bintv-movie-seek-current">00:00</span><span id="bintv-movie-seek-target">00:00</span><span id="bintv-movie-seek-duration">00:00</span></div><div class="movie-seek-timeline-track"><div id="bintv-movie-seek-progress" class="movie-seek-timeline-progress"></div><div id="bintv-movie-seek-thumb" class="movie-seek-timeline-thumb"></div></div></div><div id="bintv-movie-subtitle-menu" class="movie-subtitle-menu"><div class="movie-subtitle-dialog"><div class="movie-subtitle-title">Vietsub</div><div id="bintv-movie-subtitle-status" class="movie-subtitle-status">Äang tÃ¬m phá»¥ Ä‘á»â€¦</div><div id="bintv-movie-subtitle-list" class="movie-subtitle-list"></div></div></div><div id="bintv-movie-player-episodes" class="movie-player-episodes"><div class="movie-player-episodes-dialog"><div class="movie-player-episodes-title">Danh sÃ¡ch táº­p</div><div id="bintv-movie-player-episodes-list" class="movie-player-episodes-list"></div></div></div>';
+            player.innerHTML = '<object id="bintv-movie-avplayer" type="application/avplayer"></object><video id="bintv-movie-html5-player"></video><div id="bintv-movie-subtitle-text" class="movie-subtitle-text"></div><div class="movie-player-overlay"><div id="bintv-movie-player-title" class="movie-player-title"></div><div id="bintv-movie-player-status" class="movie-player-status">Đang chuẩn bị phát…</div></div><div id="bintv-movie-seek-timeline" class="movie-seek-timeline" aria-hidden="true"><div class="movie-seek-timeline-times"><span id="bintv-movie-seek-current">00:00</span><span id="bintv-movie-seek-target">00:00</span><span id="bintv-movie-seek-duration">00:00</span></div><div class="movie-seek-timeline-track"><div id="bintv-movie-seek-progress" class="movie-seek-timeline-progress"></div><div id="bintv-movie-seek-thumb" class="movie-seek-timeline-thumb"></div></div></div><div id="bintv-movie-subtitle-menu" class="movie-subtitle-menu"><div class="movie-subtitle-dialog"><div class="movie-subtitle-title">Vietsub</div><div id="bintv-movie-subtitle-status" class="movie-subtitle-status">Đang tìm phụ đề…</div><div id="bintv-movie-subtitle-list" class="movie-subtitle-list"></div></div></div><div id="bintv-movie-player-episodes" class="movie-player-episodes"><div class="movie-player-episodes-dialog"><div class="movie-player-episodes-title">Danh sách tập</div><div id="bintv-movie-player-episodes-list" class="movie-player-episodes-list"></div></div></div>';
             document.body.appendChild(player);
         }
-        // [BinTV TOUCH 2026-08] gáº¯n Ä‘iá»u khiá»ƒn cáº£m á»©ng cho player (cháº¡y 1 láº§n).
+        // [BinTV TOUCH 2026-08] gắn điều khiển cảm ứng cho player (chạy 1 lần).
         setupMoviePlayerTouchControls(player);
     }
 
@@ -1788,9 +1788,9 @@
     }
 
     function getMovieCatalogTypeLabel(catalog) {
-        if (catalog && catalog.type === "series") return "Phim bá»™";
-        if (catalog && catalog.type === "tv") return "Truyá»n hÃ¬nh";
-        return "Phim láº»";
+        if (catalog && catalog.type === "series") return "Phim bộ";
+        if (catalog && catalog.type === "tv") return "Truyền hình";
+        return "Phim lẻ";
     }
 
     function getMovieCatalogSourceNumber(catalogIndex) {
@@ -1806,7 +1806,7 @@
     function getMovieCatalogDisplayName(catalogIndex) {
         var catalog = movieCatalogs[catalogIndex];
         if (catalog && catalog._bintvMergedCatalog) return catalog.name || getMovieCatalogTypeLabel(catalog);
-        return getMovieCatalogTypeLabel(catalog) + " Â· Nguá»“n " + getMovieCatalogSourceNumber(catalogIndex);
+        return getMovieCatalogTypeLabel(catalog) + " · Nguồn " + getMovieCatalogSourceNumber(catalogIndex);
     }
 
     function groupMovieCatalogsByType(catalogs) {
@@ -1830,8 +1830,8 @@
             else if (grouped[i]) others.push(grouped[i]);
         }
         var merged = [];
-        if (movies.length) merged.push({ type: "movie", id: "bintv-merged-movie", name: "Phim Láº»", _bintvMergedCatalog: true, _bintvMemberCatalogs: movies });
-        if (series.length) merged.push({ type: "series", id: "bintv-merged-series", name: "Phim Bá»™", _bintvMergedCatalog: true, _bintvMemberCatalogs: series });
+        if (movies.length) merged.push({ type: "movie", id: "bintv-merged-movie", name: "Phim Lẻ", _bintvMergedCatalog: true, _bintvMemberCatalogs: movies });
+        if (series.length) merged.push({ type: "series", id: "bintv-merged-series", name: "Phim Bộ", _bintvMergedCatalog: true, _bintvMemberCatalogs: series });
         return merged.concat(others);
     }
 
@@ -2191,8 +2191,8 @@
         var id = String(catalog.id || "").toLowerCase();
         var normalizedId = id.replace(/(?:[-_.])(movie|series)$/i, "");
         if (normalizedId && normalizedId !== id) return normalizedId;
-        var name = String(catalog.name || "").toLowerCase().split("â€¢")[0];
-        return name.replace(/phim\s*(láº»|le|bá»™|bo)|hoáº¡t\s*hÃ¬nh|series|movie/g, "").replace(/[^a-z0-9]+/g, "");
+        var name = String(catalog.name || "").toLowerCase().split("•")[0];
+        return name.replace(/phim\s*(lẻ|le|bộ|bo)|hoạt\s*hình|series|movie/g, "").replace(/[^a-z0-9]+/g, "");
     }
 
     function findPairedMovieCatalog(catalog, pairedType) {
@@ -2212,14 +2212,14 @@
     function hasSeriesEpisodeHint(item) {
         if (!item) return false;
         var text = [item.name, item.description, item.releaseInfo].join(" ").toLowerCase();
-        if (/\b(phim\s*bá»™|tv\s*series|television\s*series|mini\s*series|miniseries)\b/i.test(text)) return true;
+        if (/\b(phim\s*bộ|tv\s*series|television\s*series|mini\s*series|miniseries)\b/i.test(text)) return true;
         if (/\bs\d{1,2}e\d{1,3}\b/i.test(text)) return true;
-        var range = /(?:táº­p|tap|episode|ep\.?)[^0-9]{0,4}\d{1,4}\s*[-~â€“â€”]\s*(\d{1,4})/ig;
+        var range = /(?:tập|tap|episode|ep\.?)[^0-9]{0,4}\d{1,4}\s*[-~–—]\s*(\d{1,4})/ig;
         var match;
         while ((match = range.exec(text))) if (parseInt(match[1], 10) > 1) return true;
-        var episode = /(?:táº­p|tap|episode|ep\.?)[^0-9]{0,4}(\d{1,4})/ig;
+        var episode = /(?:tập|tap|episode|ep\.?)[^0-9]{0,4}(\d{1,4})/ig;
         while ((match = episode.exec(text))) if (parseInt(match[1], 10) > 1) return true;
-        var count = /(\d{1,4})\s*(?:táº­p|tap|episodes?)/ig;
+        var count = /(\d{1,4})\s*(?:tập|tap|episodes?)/ig;
         while ((match = count.exec(text))) if (parseInt(match[1], 10) > 1) return true;
         return false;
     }
@@ -2237,7 +2237,7 @@
                 key = String(video.season == null ? 1 : video.season) + ":" + String(parseInt(video.episode, 10));
             } else {
                 var title = String(video.title || video.name || "").toLowerCase().replace(/^\s+|\s+$/g, "");
-                if (title && title !== "full" && title !== "trá»n bá»™" && title !== "tron bo") key = title;
+                if (title && title !== "full" && title !== "trọn bộ" && title !== "tron bo") key = title;
             }
             if (key && !keys[key]) { keys[key] = true; count++; }
         }
@@ -2409,9 +2409,9 @@
         if (explicitYear) return explicitYear;
 
         var description = String(item.description || "");
-        var labeled = description.match(/(?:nÄƒm\s*(?:sáº£n\s*xuáº¥t|phÃ¡t\s*hÃ nh|khá»Ÿi\s*chiáº¿u)|release\s*year)[^0-9]{0,24}((?:19|20)\d{2})/i);
+        var labeled = description.match(/(?:năm\s*(?:sản\s*xuất|phát\s*hành|khởi\s*chiếu)|release\s*year)[^0-9]{0,24}((?:19|20)\d{2})/i);
         if (labeled) return parseInt(labeled[1], 10);
-        var originalTitle = description.match(/(?:tá»±a\s*gá»‘c|original\s*title)[\s\S]{0,150}?\(((?:19|20)\d{2})\)/i);
+        var originalTitle = description.match(/(?:tựa\s*gốc|original\s*title)[\s\S]{0,150}?\(((?:19|20)\d{2})\)/i);
         if (originalTitle) return parseInt(originalTitle[1], 10);
         var titleYear = String(item.name || item.title || "").match(/\(((?:19|20)\d{2})\)/);
         if (titleYear) return parseInt(titleYear[1], 10);
@@ -2539,7 +2539,7 @@
                         var progressNow = Date.now();
                         if (completed >= list.length || progressNow - lastProgressUpdateAt >= 120) {
                             lastProgressUpdateAt = progressNow;
-                            showMovieStatus("Äang kiá»ƒm tra link truyá»n hÃ¬nh " + completed + "/" + list.length + "â€¦", false);
+                            showMovieStatus("Đang kiểm tra link truyền hình " + completed + "/" + list.length + "…", false);
                         }
                         if (completed >= list.length) {
                             var availableItems = [];
@@ -2579,7 +2579,7 @@
                 cacheProcessedMovieCatalog(catalog, visible, movieBaseUrl);
                 done(visible);
             }, function (results) {
-                // Tiáº¿n Ä‘á»™: bÃ¡o danh má»¥c phim Ä‘Ã£ xÃ¡c minh (Ä‘Ãºng loáº¡i) Ä‘á»ƒ hiá»ƒn thá»‹ dáº§n
+                // Tiến độ: báo danh mục phim đã xác minh (đúng loại) để hiển thị dần
                 if (!onProgress) return;
                 var partial = [];
                 for (var partialIndex = 0; partialIndex < results.length; partialIndex++) {
@@ -2630,7 +2630,7 @@
                 var catalog = movieCatalogs[catalogIndex];
                 var row = document.createElement("div");
                 row.className = "movie-catalog-row";
-                row.textContent = isMergedMovieCatalog(catalog) ? (catalog.name || getMovieCatalogTypeLabel(catalog)) : "Nguá»“n " + getMovieCatalogSourceNumber(catalogIndex);
+                row.textContent = isMergedMovieCatalog(catalog) ? (catalog.name || getMovieCatalogTypeLabel(catalog)) : "Nguồn " + getMovieCatalogSourceNumber(catalogIndex);
                 row.addEventListener("click", function () {
                     movieBrowserFocusArea = "catalogs";
                     movieCatalogIndex = catalogIndex;
@@ -2655,14 +2655,14 @@
             buttons[i].classList.toggle("active", isActive);
             buttons[i].classList.toggle("focus", movieBrowserFocusArea === "filters" && i === movieFilterIndex);
         }
-        // NÃºt "Lá»c Phim" hiá»ƒn thá»‹ tÃªn bá»™ lá»c Ä‘ang báº­t (VD: Ä‘ang lá»c Mavel thÃ¬ hiá»‡n "Mavel")
+        // Nút "Lọc Phim" hiển thị tên bộ lọc đang bật (VD: đang lọc Mavel thì hiện "Mavel")
         var filterMenuButton = document.getElementById("bintv-movie-filter-menu-button");
         if (filterMenuButton) {
             var activeFilterLabel = "";
             for (var optionIndex = 0; optionIndex < MOVIE_FILTER_MENU_OPTIONS.length; optionIndex++) {
                 if (MOVIE_FILTER_MENU_OPTIONS[optionIndex].mode === movieFilterMode) { activeFilterLabel = MOVIE_FILTER_MENU_OPTIONS[optionIndex].label; break; }
             }
-            filterMenuButton.textContent = (movieFilterMode !== "all" && activeFilterLabel) ? activeFilterLabel : "Lá»c Phim";
+            filterMenuButton.textContent = (movieFilterMode !== "all" && activeFilterLabel) ? activeFilterLabel : "Lọc Phim";
         }
         var searchButton = document.getElementById("bintv-movie-search-button");
         if (searchButton) searchButton.classList.toggle("focus", movieBrowserFocusArea === "search");
@@ -2735,8 +2735,8 @@
         if (!movieSearchOpen) return;
         movieSearchFocusIndex = value ? 2 : 1;
         updateMovieSearchFocus();
-        if (value) setMovieSearchStatus('ÄÃ£ nháº­p: "' + value + '". Chá»n TÃ¬m kiáº¿m vÃ  nháº¥n OK', false);
-        else setMovieSearchStatus("ChÆ°a cÃ³ ná»™i dung tÃ¬m kiáº¿m. HÃ£y chá»n BÃ n PhÃ­m Ä‘á»ƒ nháº­p láº¡i", true);
+        if (value) setMovieSearchStatus('Đã nhập: "' + value + '". Chọn Tìm kiếm và nhấn OK', false);
+        else setMovieSearchStatus("Chưa có nội dung tìm kiếm. Hãy chọn Bàn Phím để nhập lại", true);
     }
 
     function isMovieSearchKeyboardEditing() {
@@ -2755,7 +2755,7 @@
         var input = document.getElementById("bintv-movie-search-input");
         if (input) input.value = text;
         updateMovieSearchFocus();
-        setMovieSearchStatus('ÄÃ£ nháº­n dáº¡ng: "' + text + '". Chá»n TÃ¬m kiáº¿m vÃ  nháº¥n OK', false);
+        setMovieSearchStatus('Đã nhận dạng: "' + text + '". Chọn Tìm kiếm và nhấn OK', false);
         return true;
     }
 
@@ -2794,7 +2794,7 @@
         applyVietnameseMovieImeHints(input);
         if (overlay) overlay.classList.add("show");
         if (input) input.value = movieSearchQuery || "";
-        setMovieSearchStatus("Chá»n BÃ n PhÃ­m Ä‘á»ƒ nháº­p tÃªn phim, sau Ä‘Ã³ chá»n TÃ¬m kiáº¿m", false);
+        setMovieSearchStatus("Chọn Bàn Phím để nhập tên phim, sau đó chọn Tìm kiếm", false);
         updateMovieSearchFocus();
     }
 
@@ -2823,7 +2823,7 @@
     function normalizeMovieSearchText(value) {
         var text = String(value || "").toLowerCase();
         try { if (text.normalize) text = text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
-        return text.replace(/Ä‘/g, "d").replace(/[^a-z0-9]+/g, " ").replace(/^\s+|\s+$/g, "").replace(/\s+/g, " ");
+        return text.replace(/đ/g, "d").replace(/[^a-z0-9]+/g, " ").replace(/^\s+|\s+$/g, "").replace(/\s+/g, " ");
     }
 
     function buildMovieSearchQueryVariants(query) {
@@ -2902,26 +2902,26 @@
         movieItemIndex = 0;
         movieBrowserFocusArea = results.length ? "items" : "search";
         var title = document.getElementById("bintv-movie-catalog-title");
-        if (title) title.textContent = 'Káº¿t quáº£: "' + query + '"';
+        if (title) title.textContent = 'Kết quả: "' + query + '"';
         closeMovieSearch();
         renderMovieItems();
         updateMovieBrowserFocus();
-        showMovieStatus(results.length ? results.length + " káº¿t quáº£ tÃ¬m kiáº¿m" : "KhÃ´ng tÃ¬m tháº¥y phim phÃ¹ há»£p", results.length === 0);
+        showMovieStatus(results.length ? results.length + " kết quả tìm kiếm" : "Không tìm thấy phim phù hợp", results.length === 0);
     }
 
     function executeMovieSearch(query) {
         query = String(query || "").replace(/^\s+|\s+$/g, "");
-        if (!query) { setMovieSearchStatus("HÃ£y nÃ³i hoáº·c nháº­p tÃªn phim cáº§n tÃ¬m", true); return; }
-        if (!movieCatalogs.length) { setMovieSearchStatus("CÃ¡c nguá»“n phim Ä‘ang Ä‘Æ°á»£c táº£i, vui lÃ²ng thá»­ láº¡i", true); return; }
+        if (!query) { setMovieSearchStatus("Hãy nói hoặc nhập tên phim cần tìm", true); return; }
+        if (!movieCatalogs.length) { setMovieSearchStatus("Các nguồn phim đang được tải, vui lòng thử lại", true); return; }
         movieSearchQuery = query;
         movieSearchReturnCatalogIndex = movieCatalogIndex;
         var token = ++movieSearchToken;
         var catalogs = [];
         var searchableCatalogs = expandMergedMovieCatalogs(movieCatalogs);
         for (var i = 0; i < searchableCatalogs.length; i++) if (movieCatalogSupportsSearch(searchableCatalogs[i])) catalogs.push(searchableCatalogs[i]);
-        if (catalogs.length === 0) { setMovieSearchStatus("Nguá»“n phim hiá»‡n táº¡i khÃ´ng há»— trá»£ tÃ¬m kiáº¿m", true); return; }
+        if (catalogs.length === 0) { setMovieSearchStatus("Nguồn phim hiện tại không hỗ trợ tìm kiếm", true); return; }
         var queryVariants = buildMovieSearchQueryVariants(query);
-        setMovieSearchStatus('Äang tÃ¬m "' + query + '" trÃªn ' + catalogs.length + " nguá»“nâ€¦", false);
+        setMovieSearchStatus('Đang tìm "' + query + '" trên ' + catalogs.length + " nguồn…", false);
         var results = [];
         var tasks = [];
         for (var catalogIndex = 0; catalogIndex < catalogs.length; catalogIndex++) {
@@ -3020,7 +3020,7 @@
                 }
             });
             manager.listen();
-            setMovieSearchStatus("Äang chá» giá»ng nÃ³i â€” Nháº¥n giá»¯ nÃºt Micro trÃªn remote Samsung vÃ  nÃ³i tÃªn phim", false);
+            setMovieSearchStatus("Đang chờ giọng nói — Nhấn giữ nút Micro trên remote Samsung và nói tên phim", false);
             return true;
         } catch (e) { return false; }
     }
@@ -3044,7 +3044,7 @@
             });
             var language = "";
             try { language = String(client.getCurrentLanguage() || ""); } catch (languageError) {}
-            setMovieSearchStatus(language.toLowerCase().indexOf("vi") === 0 ? "Giá»¯ nÃºt micro trÃªn Ä‘iá»u khiá»ƒn vÃ  nÃ³i tÃªn phim" : "Giá»¯ nÃºt micro vÃ  nÃ³i. NÃªn Ä‘áº·t ngÃ´n ngá»¯ nháº­n diá»‡n cá»§a TV lÃ  Tiáº¿ng Viá»‡t", false);
+            setMovieSearchStatus(language.toLowerCase().indexOf("vi") === 0 ? "Giữ nút micro trên điều khiển và nói tên phim" : "Giữ nút micro và nói. Nên đặt ngôn ngữ nhận diện của TV là Tiếng Việt", false);
             return true;
         } catch (e) { return false; }
     }
@@ -3058,8 +3058,8 @@
             try { input.focus(); input.click(); } catch (e) {}
             refreshVietnameseMovieImeLanguage(input);
         }
-        if (isFallback) setMovieSearchStatus("KhÃ´ng tÃ¬m tháº¥y nháº­n diá»‡n giá»ng nÃ³i tÆ°Æ¡ng thÃ­ch. HÃ£y nháº­p tÃªn phim báº±ng bÃ n phÃ­m TV", true);
-        else setMovieSearchStatus("ÄÃ£ yÃªu cáº§u bÃ n phÃ­m Samsung dÃ¹ng Tiáº¿ng Viá»‡t. Nháº­p tÃªn phim rá»“i chá»n TÃ¬m kiáº¿m", false);
+        if (isFallback) setMovieSearchStatus("Không tìm thấy nhận diện giọng nói tương thích. Hãy nhập tên phim bằng bàn phím TV", true);
+        else setMovieSearchStatus("Đã yêu cầu bàn phím Samsung dùng Tiếng Việt. Nhập tên phim rồi chọn Tìm kiếm", false);
     }
 
     function startMovieVoiceSearch() {
@@ -3077,7 +3077,7 @@
                 recognition.interimResults = true;
                 recognition.maxAlternatives = 3;
                 var finalTranscript = "";
-                recognition.onstart = function () { setMovieSearchStatus("Äang ngheâ€¦ HÃ£y nÃ³i tÃªn phim báº±ng tiáº¿ng Viá»‡t", false); };
+                recognition.onstart = function () { setMovieSearchStatus("Đang nghe… Hãy nói tên phim bằng tiếng Việt", false); };
                 recognition.onresult = function (event) {
                     var transcript = "";
                     for (var i = event.resultIndex || 0; i < event.results.length; i++) {
@@ -3089,19 +3089,19 @@
                     else {
                         var input = document.getElementById("bintv-movie-search-input");
                         if (input) input.value = transcript;
-                        setMovieSearchStatus('Äang nghe: "' + transcript + '"', false);
+                        setMovieSearchStatus('Đang nghe: "' + transcript + '"', false);
                     }
                 };
                 recognition.onerror = function (event) {
                     if (!movieSearchOpen) return;
                     var error = String((event && event.error) || "");
-                    setMovieSearchStatus(error === "not-allowed" ? "TV chÆ°a cáº¥p quyá»n sá»­ dá»¥ng micro" : "KhÃ´ng nháº­n Ä‘Æ°á»£c giá»ng nÃ³i. HÃ£y thá»­ láº¡i hoáº·c nháº­p tÃªn phim", true);
+                    setMovieSearchStatus(error === "not-allowed" ? "TV chưa cấp quyền sử dụng micro" : "Không nhận được giọng nói. Hãy thử lại hoặc nhập tên phim", true);
                 };
                 recognition.onend = function () {
                     if (movieSearchRecognition === recognition) movieSearchRecognition = null;
                     if (!movieSearchOpen) return;
                     if (finalTranscript.replace(/^\s+|\s+$/g, "")) setMovieRecognizedSearchText(finalTranscript);
-                    else setMovieSearchStatus("KhÃ´ng nghe rÃµ tÃªn phim. HÃ£y nháº¥n nÃºt Micro Ä‘á»ƒ thá»­ láº¡i", true);
+                    else setMovieSearchStatus("Không nghe rõ tên phim. Hãy nhấn nút Micro để thử lại", true);
                 };
                 recognition.start();
                 return;
@@ -3146,8 +3146,8 @@
         var hints = stream.behaviorHints || {};
         var values = [stream.audioLanguage, stream.audioLanguages, stream.language, stream.languages, hints.audioLanguage, hints.audioLanguages, hints.language, hints.languages, stream.title, stream.name];
         var text = values.join(" ").toLowerCase();
-        return text.indexOf("thuyáº¿t minh") !== -1 || text.indexOf("thuyet minh") !== -1 ||
-            text.indexOf("lá»“ng tiáº¿ng") !== -1 || text.indexOf("long tieng") !== -1 ||
+        return text.indexOf("thuyết minh") !== -1 || text.indexOf("thuyet minh") !== -1 ||
+            text.indexOf("lồng tiếng") !== -1 || text.indexOf("long tieng") !== -1 ||
             text.indexOf("vietnamese audio") !== -1 || text.indexOf("audio vi") !== -1 ||
             text.indexOf("dubbed vi") !== -1;
     }
@@ -3299,14 +3299,14 @@
     }
 
     /* =====================================================
-       QUY Táº®C Lá»ŒC NÃšT "MAVEL" (mode: marvel) - Báº¢N Má»šI
-       Lá»c cÃ¡c phim thuá»™c 5 thÆ°Æ¡ng hiá»‡u:
+       QUY TẮC LỌC NÚT "MAVEL" (mode: marvel) - BẢN MỚI
+       Lọc các phim thuộc 5 thương hiệu:
        Marvel, DC, Disney, Sony, Star Wars
        ===================================================== */
 
-    // Tá»« khÃ³a khá»›p á»Ÿ Báº¤T Ká»² trÆ°á»ng metadata nÃ o (tÃªn phim, mÃ´ táº£, hÃ£ng
-    // sáº£n xuáº¥t, tá»« khÃ³a...): tÃªn thÆ°Æ¡ng hiá»‡u, studio vÃ  cÃ¡c cá»¥m tÃªn phim
-    // Ä‘áº·c thÃ¹ khÃ´ng bá»‹ nháº§m vá»›i phim khÃ¡c.
+    // Từ khóa khớp ở BẤT KỲ trường metadata nào (tên phim, mô tả, hãng
+    // sản xuất, từ khóa...): tên thương hiệu, studio và các cụm tên phim
+    // đặc thù không bị nhầm với phim khác.
     var MOVIE_BRAND_STRONG_KEYWORDS = [
         // Marvel
         "marvel", "marvels", "mavel", "mcu", "marvel studios", "marvel comics", "marvel films",
@@ -3338,9 +3338,9 @@
         "chien tranh gia cac vi sao"
     ];
 
-    // Tá»« khÃ³a chá»‰ khá»›p trong TÃŠN PHIM (khÃ´ng khá»›p á»Ÿ mÃ´ táº£): cÃ¡c tá»« Ä‘Æ¡n
-    // cÃ³ thá»ƒ xuáº¥t hiá»‡n trong mÃ´ táº£ cá»§a phim khÃ¡c nÃªn giá»›i háº¡n á»Ÿ tÃªn Ä‘á»ƒ
-    // trÃ¡nh lá»c nháº§m.
+    // Từ khóa chỉ khớp trong TÊN PHIM (không khớp ở mô tả): các từ đơn
+    // có thể xuất hiện trong mô tả của phim khác nên giới hạn ở tên để
+    // tránh lọc nhầm.
     var MOVIE_BRAND_TITLE_KEYWORDS = [
         "frozen", "cars", "brave", "flash", "stitch", "pooh", "olaf", "dc"
     ];
@@ -3406,11 +3406,11 @@
         if (!catalog) return;
         var catalogIdentity = getMovieCatalogIdentity(catalog, movieBaseUrl);
         var labels = {
-            vietnam: { title: "Viá»‡t Nam", loading: "Äang lá»c phim sáº£n xuáº¥t táº¡i Viá»‡t Namâ€¦", unsupported: "Nguá»“n nÃ y khÃ´ng cung cáº¥p thÃ´ng tin quá»‘c gia Viá»‡t Nam" },
-            china: { title: "Trung Quá»‘c", loading: "Äang lá»c phim Trung Quá»‘c vÃ  cá»‘t truyá»‡n Trung Hoaâ€¦", unsupported: "Nguá»“n nÃ y khÃ´ng cung cáº¥p thÃ´ng tin phim Trung Quá»‘c" },
-            korea: { title: "HÃ n Quá»‘c", loading: "Äang lá»c phim HÃ n Quá»‘câ€¦", unsupported: "Nguá»“n nÃ y khÃ´ng cung cáº¥p thÃ´ng tin phim HÃ n Quá»‘c" },
-            western: { title: "Ã‚u Má»¹", loading: "Äang lá»c phim Ã‚u Má»¹â€¦", unsupported: "Nguá»“n nÃ y khÃ´ng cung cáº¥p thÃ´ng tin phim Ã‚u Má»¹" },
-            cinema: { title: "Äiá»‡n áº¢nh", loading: "Äang lá»c phim Äiá»‡n áº¢nhâ€¦", unsupported: "Nguá»“n nÃ y khÃ´ng cung cáº¥p danh má»¥c Äiá»‡n áº¢nh" }
+            vietnam: { title: "Việt Nam", loading: "Đang lọc phim sản xuất tại Việt Nam…", unsupported: "Nguồn này không cung cấp thông tin quốc gia Việt Nam" },
+            china: { title: "Trung Quốc", loading: "Đang lọc phim Trung Quốc và cốt truyện Trung Hoa…", unsupported: "Nguồn này không cung cấp thông tin phim Trung Quốc" },
+            korea: { title: "Hàn Quốc", loading: "Đang lọc phim Hàn Quốc…", unsupported: "Nguồn này không cung cấp thông tin phim Hàn Quốc" },
+            western: { title: "Âu Mỹ", loading: "Đang lọc phim Âu Mỹ…", unsupported: "Nguồn này không cung cấp thông tin phim Âu Mỹ" },
+            cinema: { title: "Điện Ảnh", loading: "Đang lọc phim Điện Ảnh…", unsupported: "Nguồn này không cung cấp danh mục Điện Ảnh" }
         };
         var label = labels[mode] || labels.vietnam;
 
@@ -3422,7 +3422,7 @@
             cacheMovieFilterResult(catalog, mode, movieItems, movieBaseUrl);
             renderMovieItems();
             if (movieItems.length) showMovieStatus(movieItems.length + " phim " + label.title, false);
-            else showMovieStatus(sourceUnavailable ? label.unsupported : "KhÃ´ng tÃ¬m tháº¥y phim " + label.title, true);
+            else showMovieStatus(sourceUnavailable ? label.unsupported : "Không tìm thấy phim " + label.title, true);
         }
 
         function useLocalMetadata(sourceUnavailable) {
@@ -3457,7 +3457,7 @@
             var mergedTaskIndex = 0;
             var mergedActive = 0;
 
-            // Hiá»ƒn thá»‹ ngay khi cÃ³ nguá»“n tráº£ vá» phim (gá»™p vá»›i phim khá»›p trong danh má»¥c Ä‘ang má»Ÿ)
+            // Hiển thị ngay khi có nguồn trả về phim (gộp với phim khớp trong danh mục đang mở)
             function queueMergedGenreDisplay() {
                 if (mergedDisplayQueued) return;
                 mergedDisplayQueued = true;
@@ -3469,7 +3469,7 @@
                     movieItems = sortMovieItemsByProductionYear(dedupeMergedMovieItems(items));
                     movieItemIndex = 0;
                     renderMovieItems();
-                    showMovieStatus(movieItems.length + " phim " + label.title + " Â· Ä‘ang tÃ¬m tiáº¿pâ€¦", false);
+                    showMovieStatus(movieItems.length + " phim " + label.title + " · đang tìm tiếp…", false);
                 }, 300);
             }
             function finishMergedGenreRequest() {
@@ -3523,7 +3523,7 @@
         var successfulResponses = 0;
         var genreDisplayQueued = false;
 
-        // Hiá»ƒn thá»‹ ngay khi nguá»“n tráº£ vá» phim, khÃ´ng chá» háº¿t cÃ¡c nguá»“n
+        // Hiển thị ngay khi nguồn trả về phim, không chờ hết các nguồn
         function queueGenreDisplay() {
             if (genreDisplayQueued) return;
             genreDisplayQueued = true;
@@ -3535,7 +3535,7 @@
                 movieItems = sortMovieItemsByProductionYear(isMergedMovieCatalog(catalog) ? dedupeMergedMovieItems(items) : items);
                 movieItemIndex = 0;
                 renderMovieItems();
-                showMovieStatus(movieItems.length + " phim " + label.title + " Â· Ä‘ang tÃ¬m tiáº¿pâ€¦", false);
+                showMovieStatus(movieItems.length + " phim " + label.title + " · đang tìm tiếp…", false);
             }, 300);
         }
 
@@ -3596,7 +3596,7 @@
             movieFilterInProgress = false;
             cacheMovieFilterResult(catalog, "marvel", movieItems, movieBaseUrl);
             renderMovieItems();
-            showMovieStatus(movieItems.length ? movieItems.length + " phim Mavel/Marvel" : "KhÃ´ng tÃ¬m tháº¥y phim Mavel/Marvel", movieItems.length === 0);
+            showMovieStatus(movieItems.length ? movieItems.length + " phim Mavel/Marvel" : "Không tìm thấy phim Mavel/Marvel", movieItems.length === 0);
         }
 
         var members = expandMergedMovieCatalogs([catalog]);
@@ -3609,8 +3609,8 @@
             "Sony", "Jumanji", "Men in Black", "Venom", "Ghostbusters",
             "Star Wars", "Skywalker", "Mandalorian", "Rogue One"
         ];
-        // Xáº¿p vÃ²ng trÃ²n: má»—i tá»« khÃ³a quÃ©t qua Táº¤T Cáº¢ nguá»“n trong má»™t lÆ°á»£t,
-        // Ä‘á»ƒ káº¿t quáº£ tá»« tá»«ng nguá»“n sá»›m cÃ³ thay vÃ¬ chá» cáº¡n nguá»“n thá»© nháº¥t
+        // Xếp vòng tròn: mỗi từ khóa quét qua TẤT CẢ nguồn trong một lượt,
+        // để kết quả từ từng nguồn sớm có thay vì chờ cạn nguồn thứ nhất
         var tasks = [];
         for (var termIndex = 0; termIndex < brandTerms.length; termIndex++) for (var sourceIndex = 0; sourceIndex < searchableMembers.length; sourceIndex++) tasks.push({ catalog: searchableMembers[sourceIndex], term: brandTerms[termIndex] });
         if (!tasks.length) { finishBrandFilter([]); return; }
@@ -3620,7 +3620,7 @@
             movieItemIndex = 0;
             renderMovieItems();
         }
-        showMovieStatus("Äang tÃ¬m phim Mavel/Marvel trÃªn " + searchableMembers.length + " nguá»“nâ€¦", false);
+        showMovieStatus("Đang tìm phim Mavel/Marvel trên " + searchableMembers.length + " nguồn…", false);
         var candidates = [];
         var candidateIds = {};
         var displayItems = [];
@@ -3635,7 +3635,7 @@
             return String((item && item.type) || catalog.type) + "|" + String((item && item.id) || "");
         }
 
-        // Hiá»ƒn thá»‹ ngay láº­p tá»©c khi tÃ¬m tháº¥y phim Ä‘áº¡t Ä‘iá»u kiá»‡n lá»c (khÃ´ng chá» háº¿t cÃ¡c nguá»“n)
+        // Hiển thị ngay lập tức khi tìm thấy phim đạt điều kiện lọc (không chờ hết các nguồn)
         function queueBrandDisplay() {
             if (displayQueued) return;
             displayQueued = true;
@@ -3646,7 +3646,7 @@
                 movieItems = displayItems.slice(0);
                 movieItemIndex = 0;
                 renderMovieItems();
-                showMovieStatus(movieItems.length + " phim Mavel/Marvel Â· Ä‘ang tÃ¬m tiáº¿pâ€¦", false);
+                showMovieStatus(movieItems.length + " phim Mavel/Marvel · đang tìm tiếp…", false);
             }, 250);
         }
 
@@ -3657,7 +3657,7 @@
             var now = Date.now();
             if (now - lastProgressAt >= 180 && completed < tasks.length) {
                 lastProgressAt = now;
-                showMovieStatus("Äang lá»c thÆ°Æ¡ng hiá»‡u " + completed + "/" + tasks.length + " Â· Ä‘Ã£ cÃ³ " + displayItems.length + " phimâ€¦", false);
+                showMovieStatus("Đang lọc thương hiệu " + completed + "/" + tasks.length + " · đã có " + displayItems.length + " phim…", false);
             }
             if (completed >= tasks.length) {
                 if (!candidates.length) { finishBrandFilter([]); return; }
@@ -3671,7 +3671,7 @@
                     }
                     finishBrandFilter(matched);
                 }, function (results) {
-                    // XÃ¡c minh xong tá»«ng phim lÃ  cáº­p nháº­t lÆ°á»›i ngay (loáº¡i phim sai loáº¡i, giá»¯ phim Ä‘Ãºng)
+                    // Xác minh xong từng phim là cập nhật lưới ngay (loại phim sai loại, giữ phim đúng)
                     if (token !== movieFilterToken || catalogIdentity !== movieActiveCatalogIdentity) return;
                     if (verifyQueued) return;
                     verifyQueued = true;
@@ -3692,7 +3692,7 @@
                         movieItems = sortMovieItemsByProductionYear(verified);
                         movieItemIndex = 0;
                         renderMovieItems();
-                        showMovieStatus(movieItems.length + " phim Mavel/Marvel Â· Ä‘ang xÃ¡c minhâ€¦", false);
+                        showMovieStatus(movieItems.length + " phim Mavel/Marvel · đang xác minh…", false);
                     }, 500);
                 });
                 return;
@@ -3737,7 +3737,7 @@
         var matchedItems = [];
         var matchedQueued = false;
 
-        // Hiá»ƒn thá»‹ ngay khi kiá»ƒm tra tháº¥y phim Ä‘áº¡t Ä‘iá»u kiá»‡n, khÃ´ng chá» háº¿t danh sÃ¡ch
+        // Hiển thị ngay khi kiểm tra thấy phim đạt điều kiện, không chờ hết danh sách
         function queueMatchedDisplay() {
             if (matchedQueued) return;
             matchedQueued = true;
@@ -3756,7 +3756,7 @@
             pending--;
             completed++;
             if (matched) { results.push({ index: itemIndex, item: sourceItems[itemIndex] }); matchedItems.push(sourceItems[itemIndex]); queueMatchedDisplay(); }
-            showMovieStatus("Äang kiá»ƒm tra " + completed + "/" + sourceItems.length + "â€¦", false);
+            showMovieStatus("Đang kiểm tra " + completed + "/" + sourceItems.length + "…", false);
             if (completed >= sourceItems.length) {
                 results.sort(function (a, b) { return a.index - b.index; });
                 movieItems = [];
@@ -3768,7 +3768,7 @@
                     cacheMovieFilterResult(movieCatalogs[movieCatalogIndex], mode, movieItems, movieBaseUrl);
                 }
                 renderMovieItems();
-                showMovieStatus(movieItems.length ? movieItems.length + " phim phÃ¹ há»£p" : "KhÃ´ng tÃ¬m tháº¥y phim phÃ¹ há»£p", movieItems.length === 0);
+                showMovieStatus(movieItems.length ? movieItems.length + " phim phù hợp" : "Không tìm thấy phim phù hợp", movieItems.length === 0);
                 return;
             }
             launchMore();
@@ -3790,7 +3790,7 @@
             movieFilterInProgress = false;
             movieItems = [];
             renderMovieItems();
-            showMovieStatus("Danh má»¥c nÃ y chÆ°a cÃ³ ná»™i dung", true);
+            showMovieStatus("Danh mục này chưa có nội dung", true);
             return;
         }
         launchMore();
@@ -3806,7 +3806,7 @@
             movieFilterInProgress = false;
             movieItems = sortMovieItemsByProductionYear(movieAllItems.slice(0));
             renderMovieItems();
-            showMovieStatus(movieItems.length ? movieItems.length + " ná»™i dung" : "Danh má»¥c nÃ y chÆ°a cÃ³ ná»™i dung", movieItems.length === 0);
+            showMovieStatus(movieItems.length ? movieItems.length + " nội dung" : "Danh mục này chưa có nội dung", movieItems.length === 0);
             return;
         }
 
@@ -3816,10 +3816,10 @@
             movieFilterInProgress = false;
             movieItems = sortMovieItemsByProductionYear(cachedFilter.items);
             renderMovieItems();
-            var cachedFilterLabels = { vietnam: "Viá»‡t Nam", china: "Trung Quá»‘c", korea: "HÃ n Quá»‘c", western: "Ã‚u Má»¹", marvel: "Mavel/Marvel" };
+            var cachedFilterLabels = { vietnam: "Việt Nam", china: "Trung Quốc", korea: "Hàn Quốc", western: "Âu Mỹ", marvel: "Mavel/Marvel" };
             var cachedFilterLabel = cachedFilterLabels[movieFilterMode];
-            if (cachedFilterLabel) showMovieStatus(movieItems.length ? movieItems.length + " phim " + cachedFilterLabel : "KhÃ´ng tÃ¬m tháº¥y phim " + cachedFilterLabel, movieItems.length === 0);
-            else showMovieStatus(movieItems.length ? movieItems.length + " phim phÃ¹ há»£p" : "KhÃ´ng tÃ¬m tháº¥y phim phÃ¹ há»£p", movieItems.length === 0);
+            if (cachedFilterLabel) showMovieStatus(movieItems.length ? movieItems.length + " phim " + cachedFilterLabel : "Không tìm thấy phim " + cachedFilterLabel, movieItems.length === 0);
+            else showMovieStatus(movieItems.length ? movieItems.length + " phim phù hợp" : "Không tìm thấy phim phù hợp", movieItems.length === 0);
             return;
         }
 
@@ -3835,18 +3835,18 @@
             return;
         }
         if (movieFilterMode === "narrated") {
-            showMovieStatus("Äang kiá»ƒm tra audio Thuyáº¿t Minhâ€¦", false);
+            showMovieStatus("Đang kiểm tra audio Thuyết Minh…", false);
             runMovieItemFilter("narrated", [], token);
             return;
         }
 
-        showMovieStatus("Äang kiá»ƒm tra VietSub thá»±c táº¿â€¦", false);
+        showMovieStatus("Đang kiểm tra VietSub thực tế…", false);
         collectAvailableFilterSubtitleSources(token, function (sources) {
             if (token !== movieFilterToken) return;
             if (sources.length === 0) {
                 movieFilterInProgress = false;
                 renderMovieItems();
-                showMovieStatus("KhÃ´ng cÃ³ nguá»“n VietSub hoáº¡t Ä‘á»™ng", true);
+                showMovieStatus("Không có nguồn VietSub hoạt động", true);
                 return;
             }
             runMovieItemFilter("vietsub", sources, token);
@@ -3987,7 +3987,7 @@
             movieAllItems = [];
             renderMovieCatalogs();
             renderMovieItems();
-            showMovieStatus("KhÃ´ng cÃ²n nguá»“n nÃ o cÃ³ ná»™i dung", true);
+            showMovieStatus("Không còn nguồn nào có nội dung", true);
             return;
         }
         var nextIndex = Math.min(catalogIndex, movieCatalogs.length - 1);
@@ -4036,7 +4036,7 @@
             if (isPrimaryMovieTvCatalog(catalog)) {
                 if (!backgroundUpdate) {
                     renderMovieLoadingSkeleton();
-                    showMovieStatus("Äang kiá»ƒm tra cÃ¡c link truyá»n hÃ¬nh Ä‘ang hoáº¡t Ä‘á»™ngâ€¦", false);
+                    showMovieStatus("Đang kiểm tra các link truyền hình đang hoạt động…", false);
                 }
                 validateMovieTvCatalogItems(classifiedItems, loadToken, function (availableItems) {
                     if (!isStillActive()) return;
@@ -4044,7 +4044,7 @@
                         movieItems = [];
                         movieAllItems = [];
                         renderMovieItems();
-                        showMovieStatus("KhÃ´ng cÃ³ link truyá»n hÃ¬nh Ä‘ang hoáº¡t Ä‘á»™ng", true);
+                        showMovieStatus("Không có link truyền hình đang hoạt động", true);
                         return;
                     }
                     commitItems(availableItems);
@@ -4058,11 +4058,11 @@
 
         function processCatalogMetas(metas, backgroundUpdate) {
             if (!isStillActive()) return;
-            if (!backgroundUpdate) showMovieStatus("Äang xÃ¡c minh phim láº» vÃ  phim bá»™â€¦", false);
+            if (!backgroundUpdate) showMovieStatus("Đang xác minh phim lẻ và phim bộ…", false);
             prepareClassifiedMovieCatalog(catalog, metas, loadToken, function (classifiedItems) {
                 applyClassifiedItems(classifiedItems, backgroundUpdate);
             }, function (partialItems) {
-                // Hiá»ƒn thá»‹ dáº§n: phim nÃ o xÃ¡c minh xong lÃ  cho xem ngay, khÃ´ng chá» Ä‘á»§ danh sÃ¡ch
+                // Hiển thị dần: phim nào xác minh xong là cho xem ngay, không chờ đủ danh sách
                 if (backgroundUpdate || isPrimaryMovieTvCatalog(catalog) || !partialItems.length) return;
                 var now = Date.now();
                 if (now - lastPartialCommitAt < 400) return;
@@ -4070,7 +4070,7 @@
                 movieAllItems = partialItems.slice(0);
                 movieItemIndex = 0;
                 if (movieFilterMode === "all") applyCurrentMovieFilter();
-                // Äang báº­t bá»™ lá»c: chá»‰ cáº­p nháº­t kho phim, láº§n commit cuá»‘i sáº½ cháº¡y lá»c láº¡i
+                // Đang bật bộ lọc: chỉ cập nhật kho phim, lần commit cuối sẽ chạy lọc lại
             });
         }
 
@@ -4107,7 +4107,7 @@
                         movieAllItems = [];
                         movieItems = [];
                         renderMovieItems();
-                        showMovieStatus("KhÃ´ng thá»ƒ táº£i ná»™i dung tá»« cÃ¡c nguá»“n " + getMovieCatalogTypeLabel(catalog), true);
+                        showMovieStatus("Không thể tải nội dung từ các nguồn " + getMovieCatalogTypeLabel(catalog), true);
                     }
                     return;
                 }
@@ -4115,7 +4115,7 @@
                 movieItemIndex = 0;
                 lastMergedCommitAt = Date.now();
                 if (movieFilterMode === "all" || isFinal) applyCurrentMovieFilter();
-                if (!isFinal) showMovieStatus(mergedItems.length + " ná»™i dung Â· Ä‘ang gá»™p nguá»“n " + completedCount + "/" + members.length + "â€¦", false);
+                if (!isFinal) showMovieStatus(mergedItems.length + " nội dung · đang gộp nguồn " + completedCount + "/" + members.length + "…", false);
             }
 
             if (cachedMemberCount > 0) commitMergedItems(tasks.length === 0, cachedMemberCount);
@@ -4125,7 +4125,7 @@
                 movieAllItems = [];
                 renderMovieLoadingSkeleton();
             }
-            showMovieStatus("Äang gá»™p " + members.length + " nguá»“n " + getMovieCatalogTypeLabel(catalog) + "â€¦", false);
+            showMovieStatus("Đang gộp " + members.length + " nguồn " + getMovieCatalogTypeLabel(catalog) + "…", false);
             var nextTaskIndex = 0;
             var activeTasks = 0;
             var completedTasks = 0;
@@ -4168,7 +4168,7 @@
                 loadToken = ++movieCatalogLoadToken;
                 processCatalogMetas(metas, true);
             }, function () {
-                if (isStillActive() && !movieItems.length) showMovieStatus("KhÃ´ng thá»ƒ cáº­p nháº­t nguá»“n, Ä‘ang dÃ¹ng dá»¯ liá»‡u Cache", false);
+                if (isStillActive() && !movieItems.length) showMovieStatus("Không thể cập nhật nguồn, đang dùng dữ liệu Cache", false);
             });
         }
 
@@ -4192,7 +4192,7 @@
         movieItems = [];
         movieAllItems = [];
         renderMovieLoadingSkeleton();
-        showMovieStatus("Äang táº£i danh má»¥câ€¦", false);
+        showMovieStatus("Đang tải danh mục…", false);
 
         if (rawEntry) {
             processCatalogMetas(rawEntry.metas.slice(0), false);
@@ -4213,7 +4213,7 @@
             }
             movieItems = [];
             renderMovieItems();
-            showMovieStatus(getMovieRequestErrorMessage("KhÃ´ng thá»ƒ táº£i danh má»¥c", error), true);
+            showMovieStatus(getMovieRequestErrorMessage("Không thể tải danh mục", error), true);
         });
     }
 
@@ -4261,10 +4261,10 @@
 
         if (movieAllCatalogs.length === 0) {
             renderMovieItems();
-            showMovieStatus("Nguá»“n Phim khÃ´ng cÃ³ danh má»¥c", true);
+            showMovieStatus("Nguồn Phim không có danh mục", true);
             return;
         }
-        showMovieStatus("Äang kiá»ƒm tra vÃ  loáº¡i bá» nguá»“n trá»‘ngâ€¦", false);
+        showMovieStatus("Đang kiểm tra và loại bỏ nguồn trống…", false);
         var cachedAvailableCatalogs = [];
         for (var cachedIndex = 0; cachedIndex < movieAllCatalogs.length; cachedIndex++) {
             var cachedCatalogEntry = getMovieCatalogCacheEntry(movieAllCatalogs[cachedIndex], movieBaseUrl);
@@ -4285,7 +4285,7 @@
             if (movieCatalogs.length === 0) {
                 if (isFinal) {
                     renderMovieItems();
-                    showMovieStatus("KhÃ´ng cÃ³ nguá»“n nÃ o cÃ³ ná»™i dung", true);
+                    showMovieStatus("Không có nguồn nào có nội dung", true);
                 }
                 return;
             }
@@ -4343,10 +4343,10 @@
         if (item.type === "tv") {
             movieEpisodes = [];
             movieCurrentEpisodeIndex = -1;
-            loadMovieStreams("tv", item.id, item.name || "Truyá»n hÃ¬nh", item);
+            loadMovieStreams("tv", item.id, item.name || "Truyền hình", item);
             return;
         }
-        showMovieStatus("Äang xÃ¡c minh thÃ´ng tin phimâ€¦", false);
+        showMovieStatus("Đang xác minh thông tin phim…", false);
         classifyMovieItem(item, item.type, function (classifiedItem) {
             if (!classifiedItem || !movieBrowserOpen) return;
             var videos = Array.isArray(classifiedItem.videos) ? classifiedItem.videos : [];
@@ -4384,7 +4384,7 @@
         var overlay = document.getElementById("bintv-movie-episodes");
         var titleElement = document.getElementById("bintv-movie-episodes-title");
         var list = document.getElementById("bintv-movie-episodes-list");
-        if (titleElement) titleElement.textContent = movieEpisodeTitle + " Â· Chá»n táº­p";
+        if (titleElement) titleElement.textContent = movieEpisodeTitle + " · Chọn tập";
         if (list) {
             list.innerHTML = "";
             for (var i = 0; i < videos.length; i++) {
@@ -4392,7 +4392,7 @@
                     var episode = videos[episodeIndex];
                     var button = document.createElement("div");
                     button.className = "movie-episode-button";
-                    button.textContent = episode.title || ("Táº­p " + (episode.episode || episodeIndex + 1));
+                    button.textContent = episode.title || ("Tập " + (episode.episode || episodeIndex + 1));
                     button.addEventListener("click", function () {
                         movieEpisodeIndex = episodeIndex;
                         updateMovieEpisodeFocus();
@@ -4434,7 +4434,7 @@
             season: episode.season,
             episode: episode.episode
         };
-        loadMovieStreams(movieEpisodeType, episode.id, movieEpisodeTitle + " Â· " + (episode.title || "Táº­p phim"), subtitleContext);
+        loadMovieStreams(movieEpisodeType, episode.id, movieEpisodeTitle + " · " + (episode.title || "Tập phim"), subtitleContext);
     }
 
     function clearMovieTvPlaybackFallback() {
@@ -4446,7 +4446,7 @@
         if (!fallback || fallback.index >= fallback.streams.length) return false;
         var stream = fallback.streams[fallback.index];
         if (!stream || !stream.url) return false;
-        updateMoviePlayerStatus("Äang má»Ÿ luá»“ng truyá»n hÃ¬nh " + (fallback.index + 1) + "/" + fallback.streams.length + "â€¦");
+        updateMoviePlayerStatus("Đang mở luồng truyền hình " + (fallback.index + 1) + "/" + fallback.streams.length + "…");
         startMoviePlayback(stream.url, fallback.title, fallback.subtitleContext);
         return true;
     }
@@ -4455,7 +4455,7 @@
         var validStreams = [];
         for (var i = 0; i < streams.length; i++) if (streams[i] && streams[i].url && isValidMovieTargetUrl(streams[i].url)) validStreams.push(streams[i]);
         if (!validStreams.length) return false;
-        movieTvPlaybackFallback = { streams: validStreams, index: 0, title: title || "Truyá»n hÃ¬nh", subtitleContext: subtitleContext || null };
+        movieTvPlaybackFallback = { streams: validStreams, index: 0, title: title || "Truyền hình", subtitleContext: subtitleContext || null };
         return playMovieTvFallbackStream();
     }
 
@@ -4468,14 +4468,14 @@
     }
 
     function loadMovieStreams(type, id, title, subtitleContext) {
-        showMovieStatus("Äang tÃ¬m nguá»“n phÃ¡tâ€¦", false);
+        showMovieStatus("Đang tìm nguồn phát…", false);
         fetchMovieStreamsShared(type, id, function (streams) {
             if (!subtitleContext) subtitleContext = { id: id, videoId: id, type: type, name: title || "Phim" };
             if (type === "tv") {
                 var validatedStreams = subtitleContext && Array.isArray(subtitleContext._bintvTvValidatedStreams) ? subtitleContext._bintvTvValidatedStreams : streams;
-                if (startMovieTvPlaybackWithFallback(validatedStreams, title || "Truyá»n hÃ¬nh", subtitleContext)) return;
+                if (startMovieTvPlaybackWithFallback(validatedStreams, title || "Truyền hình", subtitleContext)) return;
                 moviePlayerEpisodeSwitchInProgress = false;
-                showMovieStatus("Link truyá»n hÃ¬nh hiá»‡n khÃ´ng hoáº¡t Ä‘á»™ng", true);
+                showMovieStatus("Link truyền hình hiện không hoạt động", true);
                 return;
             }
             clearMovieTvPlaybackFallback();
@@ -4488,15 +4488,15 @@
             }
             if (!selected) {
                 moviePlayerEpisodeSwitchInProgress = false;
-                if (moviePlayerOpen) updateMoviePlayerStatus("KhÃ´ng tÃ¬m tháº¥y nguá»“n phÃ¡t tÆ°Æ¡ng thÃ­ch");
-                else showMovieStatus("KhÃ´ng tÃ¬m tháº¥y nguá»“n phÃ¡t tÆ°Æ¡ng thÃ­ch", true);
+                if (moviePlayerOpen) updateMoviePlayerStatus("Không tìm thấy nguồn phát tương thích");
+                else showMovieStatus("Không tìm thấy nguồn phát tương thích", true);
                 return;
             }
             subtitleContext.stream = selected;
             startMoviePlayback(selected.url, title || selected.title || selected.name || "Phim", subtitleContext);
         }, function (error) {
             moviePlayerEpisodeSwitchInProgress = false;
-            var message = getMovieRequestErrorMessage("KhÃ´ng thá»ƒ táº£i nguá»“n phÃ¡t", error);
+            var message = getMovieRequestErrorMessage("Không thể tải nguồn phát", error);
             if (moviePlayerOpen) updateMoviePlayerStatus(message);
             else showMovieStatus(message, true);
         });
@@ -4622,7 +4622,7 @@
         movieSubtitleLoadState = "error";
         movieSubtitleEnableRequested = false;
         movieSubtitleUserDisabled = true;
-        updateMovieSubtitleButton("CC Vietsub: KhÃ´ng cÃ³ trÃªn OpenSubtitles", false);
+        updateMovieSubtitleButton("CC Vietsub: Không có trên OpenSubtitles", false);
     }
 
     function tryMovieSubtitleSource(sourceIndex, attempt, resolvedSubtitleId, context, token) {
@@ -4658,9 +4658,9 @@
                 movieSubtitleOptions = options;
                 movieSubtitleActiveSource = source.name;
                 movieSubtitleLoadState = "loaded";
-                updateMovieSubtitleButton("CC Vietsub: " + options.length + " báº£n OpenSubtitles", false);
+                updateMovieSubtitleButton("CC Vietsub: " + options.length + " bản OpenSubtitles", false);
                 if (movieSubtitleEnableRequested && !movieSubtitleUserDisabled) applyMovieSubtitle(0, true);
-                else updateMovieSubtitleButton("CC Vietsub: Táº¯t", false);
+                else updateMovieSubtitleButton("CC Vietsub: Tắt", false);
             }, retryOrNextSource);
         }, retryOrNextSource);
     }
@@ -4675,7 +4675,7 @@
         movieSubtitleActiveSource = "";
         movieSubtitleLoadState = "loading";
         clearMovieSubtitleRendering();
-        updateMovieSubtitleButton("CC Vietsub: Äang táº£i OpenSubtitlesâ€¦", false);
+        updateMovieSubtitleButton("CC Vietsub: Đang tải OpenSubtitles…", false);
 
         resolveMovieSubtitleId(context, function (resolvedSubtitleId) {
             if (token !== movieSubtitleRequestToken || !moviePlayerOpen) return;
@@ -4762,7 +4762,7 @@
         }
         movieSubtitleActiveIndex = -1;
         clearMovieSubtitleRendering();
-        updateMovieSubtitleButton("CC Vietsub: Táº¯t", false);
+        updateMovieSubtitleButton("CC Vietsub: Tắt", false);
     }
 
     function enableMovieSubtitleOnDemand() {
@@ -4785,30 +4785,30 @@
         if (movieSubtitleUserDisabled || !movieSubtitleEnableRequested) return;
         var option = movieSubtitleOptions[optionIndex];
         if (!option || !option.url) { disableMovieSubtitle(false); return; }
-        updateMovieSubtitleButton("CC Vietsub: Äang táº£iâ€¦", false);
+        updateMovieSubtitleButton("CC Vietsub: Đang tải…", false);
         requestText(option.url, MOVIE_SUBTITLE_TIMEOUT, function (text) {
             if (!moviePlayerOpen || movieSubtitleUserDisabled || !movieSubtitleEnableRequested) return;
             var cues = parseSrtSubtitles(text);
-            if (cues.length === 0) { updateMovieSubtitleButton("CC Vietsub: KhÃ´ng Ä‘á»c Ä‘Æ°á»£c", false); return; }
+            if (cues.length === 0) { updateMovieSubtitleButton("CC Vietsub: Không đọc được", false); return; }
             clearMovieSubtitleRendering();
             movieSubtitleCues = cues;
             movieSubtitleCueCursor = 0;
             movieSubtitleActiveIndex = optionIndex;
             movieSubtitleTimer = setInterval(renderCurrentMovieSubtitle, 250);
             renderCurrentMovieSubtitle();
-            updateMovieSubtitleButton("CC Vietsub: Báº­t Â· " + (option._bintvSourceName || movieSubtitleActiveSource), true);
-        }, function () { if (moviePlayerOpen && !movieSubtitleUserDisabled && movieSubtitleEnableRequested) updateMovieSubtitleButton("CC Vietsub: Lá»—i táº£i", false); });
+            updateMovieSubtitleButton("CC Vietsub: Bật · " + (option._bintvSourceName || movieSubtitleActiveSource), true);
+        }, function () { if (moviePlayerOpen && !movieSubtitleUserDisabled && movieSubtitleEnableRequested) updateMovieSubtitleButton("CC Vietsub: Lỗi tải", false); });
     }
 
     function renderMovieSubtitleMenu() {
         var list = document.getElementById("bintv-movie-subtitle-list");
         if (!list) return;
         list.innerHTML = "";
-        var labels = ["Táº¯t Vietsub"];
+        var labels = ["Tắt Vietsub"];
         if (movieSubtitleOptions.length) {
-            for (var i = 0; i < movieSubtitleOptions.length; i++) labels.push("Vietsub " + (i + 1) + " Â· " + (movieSubtitleOptions[i]._bintvSourceName || movieSubtitleActiveSource));
-        } else if (movieSubtitleLoadState === "loading") labels.push("Äang táº£i OpenSubtitlesâ€¦");
-        else labels.push(movieSubtitleLoadState === "error" ? "Thá»­ báº­t Vietsub" : "Báº­t Vietsub");
+            for (var i = 0; i < movieSubtitleOptions.length; i++) labels.push("Vietsub " + (i + 1) + " · " + (movieSubtitleOptions[i]._bintvSourceName || movieSubtitleActiveSource));
+        } else if (movieSubtitleLoadState === "loading") labels.push("Đang tải OpenSubtitles…");
+        else labels.push(movieSubtitleLoadState === "error" ? "Thử bật Vietsub" : "Bật Vietsub");
         for (var j = 0; j < labels.length; j++) {
             (function (menuIndex) {
                 var row = document.createElement("div");
@@ -4883,9 +4883,9 @@
         var durationLabel = document.getElementById("bintv-movie-seek-duration");
         var progress = document.getElementById("bintv-movie-seek-progress");
         var thumb = document.getElementById("bintv-movie-seek-thumb");
-        if (currentLabel) currentLabel.textContent = "Báº¯t Ä‘áº§u " + formatMovieSeekTime(safeCurrent);
+        if (currentLabel) currentLabel.textContent = "Bắt đầu " + formatMovieSeekTime(safeCurrent);
         if (targetLabel) targetLabel.textContent = formatMovieSeekTime(safeTarget) + " / " + (safeDuration > 0 ? formatMovieSeekTime(safeDuration) : "--:--");
-        if (durationLabel) durationLabel.textContent = safeTarget > safeCurrent ? "Tua tiáº¿n" : (safeTarget < safeCurrent ? "Tua lÃ¹i" : "Chá»n vá»‹ trÃ­");
+        if (durationLabel) durationLabel.textContent = safeTarget > safeCurrent ? "Tua tiến" : (safeTarget < safeCurrent ? "Tua lùi" : "Chọn vị trí");
         if (progress) progress.style.width = percentage + "%";
         if (thumb) thumb.style.left = percentage + "%";
         timeline.classList.add("show");
@@ -5106,7 +5106,7 @@
         }
 
         var bounds = getMovieSeekBounds();
-        if (!bounds) { updateMoviePlayerStatus("KhÃ´ng Ä‘á»c Ä‘Æ°á»£c vá»‹ trÃ­ video Ä‘á»ƒ tua"); return; }
+        if (!bounds) { updateMoviePlayerStatus("Không đọc được vị trí video để tua"); return; }
         var base = bounds.current;
         movieScrubKeyDown = true;
         movieScrubDirection = direction;
@@ -5140,7 +5140,7 @@
                 var episode = movieEpisodes[episodeIndex];
                 var row = document.createElement("div");
                 row.className = "movie-player-episode-option";
-                row.textContent = episode.title || ("Táº­p " + (episode.episode || episodeIndex + 1));
+                row.textContent = episode.title || ("Tập " + (episode.episode || episodeIndex + 1));
                 row.addEventListener("click", function () {
                     moviePlayerEpisodeIndex = episodeIndex;
                     selectMoviePlayerEpisode();
@@ -5165,7 +5165,7 @@
         cancelMovieScrubInteraction(true);
         hideMovieSeekTimelineImmediately();
         if (!movieEpisodes || movieEpisodes.length === 0) {
-            updateMoviePlayerStatus("Phim nÃ y khÃ´ng cÃ³ danh sÃ¡ch táº­p");
+            updateMoviePlayerStatus("Phim này không có danh sách tập");
             return;
         }
         moviePlayerEpisodeMenuOpen = true;
@@ -5199,13 +5199,13 @@
             episode: episode.episode
         };
         stopMoviePlayback(true);
-        updateMoviePlayerStatus("Äang chuyá»ƒn sang " + (episode.title || "táº­p Ä‘Ã£ chá»n") + "â€¦");
-        loadMovieStreams(movieEpisodeType || "series", episode.id, (movieEpisodeTitle || "Phim") + " Â· " + (episode.title || "Táº­p phim"), subtitleContext);
+        updateMoviePlayerStatus("Đang chuyển sang " + (episode.title || "tập đã chọn") + "…");
+        loadMovieStreams(movieEpisodeType || "series", episode.id, (movieEpisodeTitle || "Phim") + " · " + (episode.title || "Tập phim"), subtitleContext);
     }
 
     function updateMoviePlayerStatus(message) {
         var msg = String(message || "");
-        var hideJvhdPlayingStatus = jvhdPlayerSession && msg.indexOf("Äang phÃ¡t") === 0;
+        var hideJvhdPlayingStatus = jvhdPlayerSession && msg.indexOf("Đang phát") === 0;
         var status = document.getElementById("bintv-movie-player-status");
         if (status) {
             status.textContent = msg;
@@ -5216,7 +5216,7 @@
             if (hideJvhdPlayingStatus) {
                 overlay.style.display = "none";
             } else if (movieTvPlaybackFallback) {
-                var idle = msg === "Äang phÃ¡t" || msg === "Táº¡m dá»«ng" || msg.indexOf("Äang phÃ¡t") === 0;
+                var idle = msg === "Đang phát" || msg === "Tạm dừng" || msg.indexOf("Đang phát") === 0;
                 overlay.style.display = idle ? "none" : "";
             } else {
                 overlay.style.display = "";
@@ -5238,8 +5238,8 @@
     function handleMovieAvPlaySeekError() {
         if (movieSeekInProgress) {
             if (movieSeekFailureHandler) {
-                try { movieSeekFailureHandler(); } catch (e) { resetMovieSeekOperationState(); updateMoviePlayerStatus("Tua khÃ´ng thÃ nh cÃ´ng, váº«n giá»¯ trÃ¬nh phÃ¡t"); scheduleMovieSeekTimelineHide(450); }
-            } else { resetMovieSeekOperationState(); updateMoviePlayerStatus("Tua khÃ´ng thÃ nh cÃ´ng, váº«n giá»¯ trÃ¬nh phÃ¡t"); scheduleMovieSeekTimelineHide(450); }
+                try { movieSeekFailureHandler(); } catch (e) { resetMovieSeekOperationState(); updateMoviePlayerStatus("Tua không thành công, vẫn giữ trình phát"); scheduleMovieSeekTimelineHide(450); }
+            } else { resetMovieSeekOperationState(); updateMoviePlayerStatus("Tua không thành công, vẫn giữ trình phát"); scheduleMovieSeekTimelineHide(450); }
             return true;
         }
         if (Date.now() < movieSeekErrorGraceUntil) return true;
@@ -5251,7 +5251,7 @@
         if (handleMovieAvPlaySeekError()) return;
         if (tryNextMovieTvFallbackStream()) return;
         stopMoviePlayback();
-        showMovieStatus("KhÃ´ng thá»ƒ phÃ¡t nguá»“n phim nÃ y trÃªn TV", true);
+        showMovieStatus("Không thể phát nguồn phim này trên TV", true);
     }
 
     function startMoviePlayback(url, title, subtitleContext) {
@@ -5284,7 +5284,7 @@
             playerTitle.textContent = title || "Phim";
             playerTitle.style.display = (movieTvPlaybackFallback || jvhdPlayerSession) ? "none" : "";
         }
-        updateMoviePlayerStatus("Äang chuáº©n bá»‹ phÃ¡tâ€¦");
+        updateMoviePlayerStatus("Đang chuẩn bị phát…");
         movieSubtitleRequestToken++;
         movieCurrentSubtitleContext = subtitleContext || { name: title || "Phim", type: "movie" };
         movieSubtitleUserDisabled = true;
@@ -5294,7 +5294,7 @@
         movieSubtitleActiveIndex = -1;
         movieSubtitleActiveSource = "";
         clearMovieSubtitleRendering();
-        updateMovieSubtitleButton("CC Vietsub: Táº¯t", false);
+        updateMovieSubtitleButton("CC Vietsub: Tắt", false);
 
         if (window.webapis && webapis.avplay) {
             moviePlayerUsingAVPlay = true;
@@ -5304,9 +5304,9 @@
                 if (htmlVideo) htmlVideo.style.display = "none";
                 webapis.avplay.open(url);
                 webapis.avplay.setListener({
-                    onbufferingstart: function () { freezeMoviePlaybackClock(); updateMoviePlayerStatus("Äang táº£i dá»¯ liá»‡uâ€¦"); },
-                    onbufferingprogress: function (percent) { updateMoviePlayerStatus("Äang táº£i " + percent + "%"); },
-                    onbufferingcomplete: function () { if (!moviePlayerPaused) resumeMoviePlaybackClock(); updateMoviePlayerStatus("Äang phÃ¡t"); },
+                    onbufferingstart: function () { freezeMoviePlaybackClock(); updateMoviePlayerStatus("Đang tải dữ liệu…"); },
+                    onbufferingprogress: function (percent) { updateMoviePlayerStatus("Đang tải " + percent + "%"); },
+                    onbufferingcomplete: function () { if (!moviePlayerPaused) resumeMoviePlaybackClock(); updateMoviePlayerStatus("Đang phát"); },
                     oncurrentplaytime: function (currentTime) {
                         var reportedTime = normalizeMovieReportedTimeMilliseconds(currentTime);
                         if (isFinite(reportedTime) && reportedTime >= 0) {
@@ -5317,7 +5317,7 @@
                     onstreamcompleted: function () {
                         if (jvhdPlayerSession) { handleJvhdPlaybackCompleted(); return; }
                         if (movieTvPlaybackFallback) { handleMoviePlaybackError(); return; }
-                        stopMoviePlayback(); showMovieStatus("ÄÃ£ phÃ¡t xong", false);
+                        stopMoviePlayback(); showMovieStatus("Đã phát xong", false);
                     },
                     onevent: function () {},
                     onerror: function () { handleMoviePlaybackError(); },
@@ -5331,7 +5331,7 @@
                         webapis.avplay.play();
                         resumeMoviePlaybackClock();
                         if (player) player.focus();
-                        updateMoviePlayerStatus("Äang phÃ¡t");
+                        updateMoviePlayerStatus("Đang phát");
                     } catch (e) { handleMoviePlaybackError(); }
                 }, function () { handleMoviePlaybackError(); });
                 return;
@@ -5354,7 +5354,7 @@
                 }
                 htmlVideo.autoplay = true;
                 htmlVideo.controls = false;
-                htmlVideo.onplaying = function () { moviePlayerPaused = false; resumeMoviePlaybackClock(); updateMoviePlayerStatus("Äang phÃ¡t"); };
+                htmlVideo.onplaying = function () { moviePlayerPaused = false; resumeMoviePlaybackClock(); updateMoviePlayerStatus("Đang phát"); };
                 htmlVideo.ontimeupdate = function () {
                     var htmlTime = Number(htmlVideo.currentTime);
                     if (isFinite(htmlTime) && htmlTime >= 0) {
@@ -5428,29 +5428,29 @@
         if (!moviePlayerOpen) return;
         if (moviePlayerUsingAVPlay && window.webapis && webapis.avplay) {
             try {
-                if (moviePlayerPaused) { webapis.avplay.play(); moviePlayerPaused = false; resumeMoviePlaybackClock(); updateMoviePlayerStatus("Äang phÃ¡t"); }
-                else { freezeMoviePlaybackClock(); webapis.avplay.pause(); moviePlayerPaused = true; updateMoviePlayerStatus("Táº¡m dá»«ng"); }
+                if (moviePlayerPaused) { webapis.avplay.play(); moviePlayerPaused = false; resumeMoviePlaybackClock(); updateMoviePlayerStatus("Đang phát"); }
+                else { freezeMoviePlaybackClock(); webapis.avplay.pause(); moviePlayerPaused = true; updateMoviePlayerStatus("Tạm dừng"); }
             } catch (e) {}
             return;
         }
         var video = document.getElementById("bintv-movie-html5-player");
         if (!video) return;
         try {
-            if (video.paused) { video.play(); moviePlayerPaused = false; resumeMoviePlaybackClock(); updateMoviePlayerStatus("Äang phÃ¡t"); }
-            else { freezeMoviePlaybackClock(); video.pause(); moviePlayerPaused = true; updateMoviePlayerStatus("Táº¡m dá»«ng"); }
+            if (video.paused) { video.play(); moviePlayerPaused = false; resumeMoviePlaybackClock(); updateMoviePlayerStatus("Đang phát"); }
+            else { freezeMoviePlaybackClock(); video.pause(); moviePlayerPaused = true; updateMoviePlayerStatus("Tạm dừng"); }
         } catch (e) {}
     }
 
     function performMovieScrubSeek(requestedTarget) {
         if (!moviePlayerOpen || movieSubtitleMenuOpen || moviePlayerEpisodeMenuOpen) return;
         var bounds = getMovieSeekBounds();
-        if (!bounds) { updateMoviePlayerStatus("KhÃ´ng Ä‘á»c Ä‘Æ°á»£c vá»‹ trÃ­ video Ä‘á»ƒ tua"); scheduleMovieSeekTimelineHide(450); return; }
+        if (!bounds) { updateMoviePlayerStatus("Không đọc được vị trí video để tua"); scheduleMovieSeekTimelineHide(450); return; }
         var target = clampMovieSeekTarget(requestedTarget, bounds.duration);
         updateMovieSeekTimeline(bounds.current, target, bounds.duration);
 
         if (movieSeekInProgress) {
             moviePendingSeekTargetMilliseconds = target;
-            updateMoviePlayerStatus("ÄÃ£ chá»n " + formatMovieSeekTime(target) + ", Ä‘ang chá» seek hiá»‡n táº¡i");
+            updateMoviePlayerStatus("Đã chọn " + formatMovieSeekTime(target) + ", đang chờ seek hiện tại");
             return;
         }
 
@@ -5463,12 +5463,12 @@
             var state = "";
             try { if (webapis.avplay.getState) state = String(webapis.avplay.getState() || "").toUpperCase(); } catch (stateError) {}
             if (state && state !== "READY" && state !== "PLAYING" && state !== "PAUSED") {
-                updateMoviePlayerStatus("Video chÆ°a sáºµn sÃ ng Ä‘á»ƒ tua");
+                updateMoviePlayerStatus("Video chưa sẵn sàng để tua");
                 scheduleMovieSeekTimelineHide(450);
                 return;
             }
             if (!webapis.avplay.seekTo) {
-                updateMoviePlayerStatus("Nguá»“n phim nÃ y khÃ´ng há»— trá»£ tua");
+                updateMoviePlayerStatus("Nguồn phim này không hỗ trợ tua");
                 scheduleMovieSeekTimelineHide(450);
                 return;
             }
@@ -5480,7 +5480,7 @@
             movieSeekInProgress = true;
             movieSeekActiveTargetMilliseconds = target;
             moviePendingSeekTargetMilliseconds = -1;
-            updateMoviePlayerStatus("Äang chuyá»ƒn Ä‘áº¿n " + formatMovieSeekTime(target) + "â€¦");
+            updateMoviePlayerStatus("Đang chuyển đến " + formatMovieSeekTime(target) + "…");
 
             function clearOperationWatchdog() {
                 if (operationWatchdog) { clearTimeout(operationWatchdog); operationWatchdog = null; }
@@ -5507,8 +5507,8 @@
                     syncMoviePlaybackClock(target, true);
                     continuePlaybackAfterSeek();
                     updateMovieSeekTimeline(target, target, bounds.duration);
-                    updateMoviePlayerStatus("Äang phÃ¡t Â· " + formatMovieSeekTime(target));
-                } else updateMoviePlayerStatus("Tua khÃ´ng thÃ nh cÃ´ng, váº«n giá»¯ trÃ¬nh phÃ¡t");
+                    updateMoviePlayerStatus("Đang phát · " + formatMovieSeekTime(target));
+                } else updateMoviePlayerStatus("Tua không thành công, vẫn giữ trình phát");
                 var pendingTarget = moviePendingSeekTargetMilliseconds;
                 moviePendingSeekTargetMilliseconds = -1;
                 if (pendingTarget >= 0 && Math.abs(pendingTarget - target) >= 1 && moviePlayerOpen) {
@@ -5546,9 +5546,9 @@
                 moviePlayerPaused = false;
                 syncMoviePlaybackClock(target, true);
                 updateMovieSeekTimeline(target, target, bounds.duration);
-                updateMoviePlayerStatus("Äang phÃ¡t Â· " + formatMovieSeekTime(target));
+                updateMoviePlayerStatus("Đang phát · " + formatMovieSeekTime(target));
             } catch (htmlSeekError) {
-                updateMoviePlayerStatus("Nguá»“n phim nÃ y khÃ´ng há»— trá»£ tua táº¡i vá»‹ trÃ­ hiá»‡n táº¡i");
+                updateMoviePlayerStatus("Nguồn phim này không hỗ trợ tua tại vị trí hiện tại");
             }
             scheduleMovieSeekTimelineHide(450);
         }
@@ -5725,10 +5725,10 @@
         var requestUrl = MOVIE_CONFIG_URL + (MOVIE_CONFIG_URL.indexOf("?") === -1 ? "?" : "&") + "_=" + Date.now();
         requestJson(requestUrl, MOVIE_REQUEST_TIMEOUT, function (data) {
             var targetUrl = normalizeMovieManifestUrl(extractMovieTargetUrl(data));
-            if (!targetUrl) { finishFailure(new Error("Cáº¥u hÃ¬nh Phim khÃ´ng cÃ³ target_url")); return; }
-            if (!isValidMovieTargetUrl(targetUrl)) { finishFailure(new Error("target_url cá»§a Phim khÃ´ng há»£p lá»‡")); return; }
+            if (!targetUrl) { finishFailure(new Error("Cấu hình Phim không có target_url")); return; }
+            if (!isValidMovieTargetUrl(targetUrl)) { finishFailure(new Error("target_url của Phim không hợp lệ")); return; }
             requestJson(targetUrl, MOVIE_REQUEST_TIMEOUT, function (manifest) {
-                if (!manifest || !Array.isArray(manifest.catalogs)) { finishFailure(new Error("Manifest Phim khÃ´ng há»£p lá»‡")); return; }
+                if (!manifest || !Array.isArray(manifest.catalogs)) { finishFailure(new Error("Manifest Phim không hợp lệ")); return; }
                 finishSuccess(cacheMovieBootstrap(targetUrl, manifest));
             }, finishFailure);
         }, finishFailure);
@@ -5790,9 +5790,9 @@
     }
 
     /* =====================================================
-       JVHD - mÃ n hÃ¬nh native (Header + Sidebar + Grid + Player dÃ¹ng chung)
-       Website nguá»“n chá»‰ Ä‘Æ°á»£c táº£i báº±ng XHR Ä‘á»ƒ trÃ­ch xuáº¥t media. Redirect khÃ¡c
-       origin, popunder vÃ  landing page khÃ´ng bao giá» Ä‘Æ°á»£c Ä‘Æ°a lÃªn giao diá»‡n.
+       JVHD - màn hình native (Header + Sidebar + Grid + Player dùng chung)
+       Website nguồn chỉ được tải bằng XHR để trích xuất media. Redirect khác
+       origin, popunder và landing page không bao giờ được đưa lên giao diện.
        ===================================================== */
     function extractJvhdSources(data) {
         var payload = data;
@@ -5813,8 +5813,8 @@
             if (/^source\d+$/i.test(key) && entry && typeof entry === "object" &&
                 typeof entry.name === "string" && entry.name.trim() &&
                 typeof entry.url === "string" && isValidMovieTargetUrl(entry.url)) {
-                // [BinTV] Giá»¯ láº¡i parse_mode/extractor tá»« TargetUrl. TÃªn vÃ  URL
-                // Ä‘á»u thuá»™c vá» object source nÃ y; khÃ´ng dÃ¹ng danh sÃ¡ch cá»‘ Ä‘á»‹nh.
+                // [BinTV] Giữ lại parse_mode/extractor từ TargetUrl. Tên và URL
+                // đều thuộc về object source này; không dùng danh sách cố định.
                 var jvhdSourceEntry = { name: entry.name.trim(), url: entry.url };
                 if (typeof entry.parse_mode === "string" && entry.parse_mode) jvhdSourceEntry.parseMode = entry.parse_mode.toLowerCase();
                 if (typeof entry.extractor === "string" && entry.extractor) jvhdSourceEntry.extractor = entry.extractor.toLowerCase();
@@ -5967,7 +5967,7 @@
                 }
                 // Strip BOM + surrounding whitespace/newline so the salt bytes
                 // are exactly what the hash formula expects.
-                var s = String(text || "").replace(/^ï»¿/, "").trim();
+                var s = String(text || "").replace(/^﻿/, "").trim();
                 if (!s) { finish(new Error("Salt.txt empty"), null); return; }
                 jvhdSalt = s;
                 finish(null, s);
@@ -6114,13 +6114,13 @@
         doRequest(attempt);
     }
 
-    // [BinTV ISP-BYPASS 2026-08] Táº£i text nguá»“n CÃ“ dá»± phÃ²ng qua proxy native:
-    // má»™t sá»‘ nhÃ  máº¡ng (Viettel/Vinaphone/...) cháº·n truy cáº­p trá»±c tiáº¿p tá»«
-    // WebView tá»›i tÃªn miá»n ngÆ°á»ié•¿å¤§ (DNS bá»‹ Ä‘á»‹nh hÆ°á»›ng sai -> request lá»—i/
-    // rá»—ng). Thá»­ tháº³ng trÆ°á»›c; náº¿u lá»—i hoáº·c rá»—ng vÃ  cÃ³ proxy native thÃ¬ táº£i láº¡i
-    // qua proxy (MediaProxyServer tá»± giáº£i quyáº¿t DNS an toÃ n qua DoH + Ä‘Ãºng
-    // Referer/UA). response.url luÃ´n lÃ  URL Gá»C Ä‘á»ƒ logic origin/relative cá»§a
-    // caller giá»¯ nguyÃªn 100%.
+    // [BinTV ISP-BYPASS 2026-08] Tải text nguồn CÓ dự phòng qua proxy native:
+    // một số nhà mạng (Viettel/Vinaphone/...) chặn truy cập trực tiếp từ
+    // WebView tới tên miền người长大 (DNS bị định hướng sai -> request lỗi/
+    // rỗng). Thử thẳng trước; nếu lỗi hoặc rỗng và có proxy native thì tải lại
+    // qua proxy (MediaProxyServer tự giải quyết DNS an toàn qua DoH + đúng
+    // Referer/UA). response.url luôn là URL GỐC để logic origin/relative của
+    // caller giữ nguyên 100%.
     function jvhdFetchTextSmart(url, timeout, referer, callback) {
         var active = requestJvhdText(url, timeout, function (error, response) {
             if (!error && response && response.text) { callback(null, response); return; }
@@ -6131,7 +6131,7 @@
                     callback(proxyError || error || new Error("fetch-failed"), null);
                     return;
                 }
-                proxyResponse.url = url; // giá»¯ URL gá»‘c cho origin-check + relative
+                proxyResponse.url = url; // giữ URL gốc cho origin-check + relative
                 callback(null, proxyResponse);
             });
         });
@@ -6243,7 +6243,7 @@
                 }
             }
         }
-        return values.join(" Â· ");
+        return values.join(" · ");
     }
 
     function scrapeJvhdItems(url, html, sourceName) {
@@ -6258,12 +6258,12 @@
             var a = anchors[i];
             var img = a.querySelector("img");
             if (!img) continue;
-            // [BinTV PRN-THUMB 2026-08] Thu tháº­p ÄA á»©ng viÃªn áº£nh cho má»™t tháº» (thay
-            // vÃ¬ chá»‰ láº¥y 1 URL duy nháº¥t): data-thumb_url/data-image (PRN HUB Ä‘áº·t
-            // báº£n gá»‘c á»Ÿ Ä‘Ã¢y), data-src/src, vÃ  má»i cá»¡ trong srcset (to trÆ°á»›c).
-            // Náº¿u URL Ä‘áº§u bá»‹ CDN cháº·n hotlink (403 khÃ´ng Referer) hoáº·c háº¿t háº¡n
-            // chá»¯ kÃ½, trÃ¬nh hiá»ƒn thá»‹ sáº½ láº§n lÆ°á»£t thá»­ cÃ¡c báº£n cÃ²n láº¡i, sau Ä‘Ã³ qua
-            // proxy native. Loáº¡i bá» URL video (mediabook .webm/.mp4) vÃ  svg/logo.
+            // [BinTV PRN-THUMB 2026-08] Thu thập ĐA ứng viên ảnh cho một thẻ (thay
+            // vì chỉ lấy 1 URL duy nhất): data-thumb_url/data-image (PRN HUB đặt
+            // bản gốc ở đây), data-src/src, và mọi cỡ trong srcset (to trước).
+            // Nếu URL đầu bị CDN chặn hotlink (403 không Referer) hoặc hết hạn
+            // chữ ký, trình hiển thị sẽ lần lượt thử các bản còn lại, sau đó qua
+            // proxy native. Loại bỏ URL video (mediabook .webm/.mp4) và svg/logo.
             var posterCandidates = [];
             var pushJvhdPosterCandidate = function (rawValue) {
                 var value = String(rawValue || "").replace(/&amp;/g, "&").replace(/^\s+|\s+$/g, "");
@@ -6293,14 +6293,14 @@
             var link = absoluteUrl(url, a.getAttribute("href") || "");
             var linkInfo = jvhdUrlInfo(link, url);
             if (!linkInfo || !sourceInfo || !isSameJvhdOrigin(linkInfo, sourceInfo)) continue;
-            // PRN HUB gáº¯n class popunder lÃªn chÃ­nh link phim há»£p lá»‡. ChÃºng ta khÃ´ng
-            // thá»±c thi onclick cá»§a website, nÃªn chá»‰ lá»c theo URL; náº¿u lá»c theo class
-            // sáº½ lÃ m máº¥t pháº§n lá»›n card dÃ¹ href váº«n thuá»™c Ä‘Ãºng origin nguá»“n.
+            // PRN HUB gắn class popunder lên chính link phim hợp lệ. Chúng ta không
+            // thực thi onclick của website, nên chỉ lọc theo URL; nếu lọc theo class
+            // sẽ làm mất phần lớn card dù href vẫn thuộc đúng origin nguồn.
             var cardAdContext = isPrnHubSource ? "" : ((a.className || "") + " " + (a.getAttribute("rel") || ""));
             if (isJvhdAdLikeUrl(link, cardAdContext)) continue;
             var title = (img.getAttribute("alt") || a.getAttribute("title") || a.textContent || "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
             if (!title || title.length < 2) continue;
-            if ((linkInfo.pathname === "/" || linkInfo.pathname === sourceInfo.pathname) && /logo|home|trang chá»§/i.test(title + " " + (a.className || ""))) continue;
+            if ((linkInfo.pathname === "/" || linkInfo.pathname === sourceInfo.pathname) && /logo|home|trang chủ/i.test(title + " " + (a.className || ""))) continue;
             var key = linkInfo.url;
             if (seen[key]) continue;
             seen[key] = true;
@@ -6351,11 +6351,11 @@
 
     function currentJvhdItems() { return jvhdAllItems; }
 
-    // [BinTV LIVE-PREVIEW v2 2026-08] Tá»± lÃ m má»›i áº£nh tháº» LIVE: Ä‘á»‹nh ká»³ láº¥y frame
-    // Má»šI NHáº¤T chá»¥p tá»« luá»“ng live. Giá»‘ng trÃ¬nh duyá»‡t: img.doppiocdn.net/snapshot/
-    // {modelId}/{ts} - ts á»Ÿ quÃ¡ khá»© -> CDN tráº£ frame má»›i nháº¥t cá»§a luá»“ng (ts tÆ°Æ¡ng
-    // lai sáº½ 404 nÃªn luÃ´n dÃ¹ng now-60). Chá»‰ Ä‘á»•i src cá»§a cÃ¡c <img> Ä‘ang HIá»‚N THá»Š -
-    // khÃ´ng render láº¡i grid, khÃ´ng Ä‘á»¥ng focus/Ä‘iá»u hÆ°á»›ng/luá»“ng phÃ¡t.
+    // [BinTV LIVE-PREVIEW v2 2026-08] Tự làm mới ảnh thẻ LIVE: định kỳ lấy frame
+    // MỚI NHẤT chụp từ luồng live. Giống trình duyệt: img.doppiocdn.net/snapshot/
+    // {modelId}/{ts} - ts ở quá khứ -> CDN trả frame mới nhất của luồng (ts tương
+    // lai sẽ 404 nên luôn dùng now-60). Chỉ đổi src của các <img> đang HIỂN THỊ -
+    // không render lại grid, không đụng focus/điều hướng/luồng phát.
     var jvhdLivePosterRefreshTimer = null;
 
     function stopJvhdLivePosterRefresh() {
@@ -6376,7 +6376,7 @@
             var refreshBase = posterImg.getAttribute("data-live-refresh");
             if (!refreshBase) continue;
             var rect = posterImg.getBoundingClientRect();
-            if (rect.bottom < viewTop - 240 || rect.top > viewBottom + 240) continue; // ngoÃ i mÃ n hÃ¬nh -> bá» qua
+            if (rect.bottom < viewTop - 240 || rect.top > viewBottom + 240) continue; // ngoài màn hình -> bỏ qua
             var refreshUrl = /\/$/.test(refreshBase)
                 ? (refreshBase + bust)                                           // doppiocdn path: {base}{ts}
                 : (refreshBase + (refreshBase.indexOf("?") >= 0 ? "&" : "?") + "v=" + bust); // query buster
@@ -6401,12 +6401,12 @@
         stopJvhdLivePosterRefresh();
         grid.innerHTML = "";
         if (jvhdLoading) {
-            grid.innerHTML = '<div class="jvhd-status">Äang táº£i ná»™i dung ' + (jvhdSources[jvhdActiveSource] ? jvhdSources[jvhdActiveSource].name : "") + 'â€¦</div>';
+            grid.innerHTML = '<div class="jvhd-status">Đang tải nội dung ' + (jvhdSources[jvhdActiveSource] ? jvhdSources[jvhdActiveSource].name : "") + '…</div>';
             return;
         }
         var list = currentJvhdItems();
         if (!list.length) {
-            grid.innerHTML = '<div class="jvhd-status">KhÃ´ng láº¥y Ä‘Æ°á»£c ná»™i dung tá»« nguá»“n nÃ y.<br>Thá»­ nguá»“n khÃ¡c (â–²â–¼ á»Ÿ sidebar).</div>';
+            grid.innerHTML = '<div class="jvhd-status">Không lấy được nội dung từ nguồn này.<br>Thử nguồn khác (▲▼ ở sidebar).</div>';
             return;
         }
         for (var i = 0; i < list.length; i++) {
@@ -6417,14 +6417,14 @@
                 card.setAttribute("tabindex", "-1");
                 card.innerHTML = '<div class="jvhd-card-poster"><img alt="" loading="lazy" /></div><div class="jvhd-card-info"><div class="jvhd-card-name"></div><div class="jvhd-card-meta"></div></div>';
                 var img = card.querySelector("img");
-                // [BinTV LIVE-PREVIEW 2026-08] Lá»—i áº£nh -> thá»­ chuá»—i dá»± phÃ²ng (thumb nhá»
-                // -> avatar) trÆ°á»›c khi má» áº£nh nhÆ° hÃ nh vi cÅ©.
-                // [BinTV PRN-THUMB 2026-08] Bá»• sung bÆ°á»›c cuá»‘i: má»™t sá»‘ CDN thumbnail
-                // (phncdn cá»§a PRN HUB) tráº£ 403 khi request khÃ´ng kÃ¨m Referer - WebView
-                // táº£i trang tá»« file:// nÃªn khÃ´ng gá»­i Referer -> áº£nh Ä‘en. Khi chuá»—i dá»±
-                // phÃ²ng cáº¡n, táº£i láº¡i áº£nh QUA PROXY NATIVE (MediaProxyServer tá»± gáº¯n
-                // Referer + UA trÃ¬nh duyá»‡t). KhÃ´ng cÃ³ bridge (TV/trÃ¬nh duyá»‡t) thÃ¬ giá»¯
-                // hÃ nh vi má» áº£nh nhÆ° cÅ©.
+                // [BinTV LIVE-PREVIEW 2026-08] Lỗi ảnh -> thử chuỗi dự phòng (thumb nhỏ
+                // -> avatar) trước khi mờ ảnh như hành vi cũ.
+                // [BinTV PRN-THUMB 2026-08] Bổ sung bước cuối: một số CDN thumbnail
+                // (phncdn của PRN HUB) trả 403 khi request không kèm Referer - WebView
+                // tải trang từ file:// nên không gửi Referer -> ảnh đen. Khi chuỗi dự
+                // phòng cạn, tải lại ảnh QUA PROXY NATIVE (MediaProxyServer tự gắn
+                // Referer + UA trình duyệt). Không có bridge (TV/trình duyệt) thì giữ
+                // hành vi mờ ảnh như cũ.
                 if (item.posterRefreshBase) img.setAttribute("data-live-refresh", item.posterRefreshBase);
                 if (item.posterFallbacks && item.posterFallbacks.length) img.setAttribute("data-poster-fallbacks", JSON.stringify(item.posterFallbacks));
                 if (item.sourceOrigin) img.setAttribute("data-poster-origin", item.sourceOrigin);
@@ -6464,11 +6464,11 @@
     }
 
     /* =====================================================
-       [BinTV] JVHD LIVE - nguá»“n livestream (parse_mode: extract_stream).
-       LIVE (stripchat) vÃ  NEW LIVE (chaturbate) khai bÃ¡o trong cáº¥u hÃ¬nh JVHD
-       dáº¡ng extract_stream: ná»™i dung lÃ  danh sÃ¡ch phÃ²ng live + stream HLS nhÃºng,
-       khÃ´ng pháº£i lÆ°á»›i card HTML nhÆ° VIDEO HD/PRN HUB. Grid, focus, Ä‘iá»u hÆ°á»›ng
-       remote, player vÃ  phÃ­m BACK dÃ¹ng láº¡i Ä‘Ãºng luá»“ng JVHD hiá»‡n cÃ³.
+       [BinTV] JVHD LIVE - nguồn livestream (parse_mode: extract_stream).
+       LIVE (stripchat) và NEW LIVE (chaturbate) khai báo trong cấu hình JVHD
+       dạng extract_stream: nội dung là danh sách phòng live + stream HLS nhúng,
+       không phải lưới card HTML như VIDEO HD/PRN HUB. Grid, focus, điều hướng
+       remote, player và phím BACK dùng lại đúng luồng JVHD hiện có.
        ===================================================== */
 
     function jvhdIsLiveSource(src) {
@@ -6478,12 +6478,12 @@
         return !!src && String(src.parseMode || "").toLowerCase() === "extract_stream";
     }
 
-    /* [BinTV] JVHD LIVE - phÃ¡t qua hls.js (assets/hls.min.js) khi cÃ³ thá»ƒ:
-       livestream lÃ  LL-HLS/fMP4 (chaturbate dÃ¹ng EXT-X-PART, stripchat dÃ¹ng
-       master + variant fMP4) mÃ  <video> thuáº§n cá»§a WebView khÃ´ng giáº£i mÃ£ ná»•i.
-       Chá»‰ Ã¡p dá»¥ng cho item live cá»§a JVHD; VIDEO HD/PRN HUB/Phim giá»¯ nguyÃªn
-       Ä‘Æ°á»ng phÃ¡t gá»‘c. Má»i request váº«n Ä‘i qua MediaProxyServer (proxy Ä‘Ã£
-       rewrite URI con, ká»ƒ cáº£ EXT-X-PART/PREFETCH/MAP). */
+    /* [BinTV] JVHD LIVE - phát qua hls.js (assets/hls.min.js) khi có thể:
+       livestream là LL-HLS/fMP4 (chaturbate dùng EXT-X-PART, stripchat dùng
+       master + variant fMP4) mà <video> thuần của WebView không giải mã nổi.
+       Chỉ áp dụng cho item live của JVHD; VIDEO HD/PRN HUB/Phim giữ nguyên
+       đường phát gốc. Mọi request vẫn đi qua MediaProxyServer (proxy đã
+       rewrite URI con, kể cả EXT-X-PART/PREFETCH/MAP). */
     var jvhdHls = null;
 
     function jvhdCanUseHls() {
@@ -6516,8 +6516,8 @@
     function attachJvhdHls(video, url) {
         detachJvhdHls();
         var hls = new window.Hls({
-            enableWorker: false,          // WebView file:// khÃ´ng luÃ´n cho phÃ©p Worker
-            lowLatencyMode: true,         // há»— trá»£ EXT-X-PART cá»§a chaturbate
+            enableWorker: false,          // WebView file:// không luôn cho phép Worker
+            lowLatencyMode: true,         // hỗ trợ EXT-X-PART của chaturbate
             backBufferLength: 30,
             maxBufferLength: 20,
             manifestLoadingTimeOut: 20000,
@@ -6535,8 +6535,8 @@
                 recoveredMediaError = true;
                 try { hls.recoverMediaError(); return; } catch (recoverError) {}
             }
-            // Lá»—i náº·ng (máº¡ng/manifest/giáº£i mÃ£): Ä‘Æ°a vá» luá»“ng xá»­ lÃ½ lá»—i sáºµn cÃ³
-            // cá»§a JVHD (thá»­ nguá»“n dá»± phÃ²ng -> bÃ¡o lá»—i -> quay vá» grid).
+            // Lỗi nặng (mạng/manifest/giải mã): đưa về luồng xử lý lỗi sẵn có
+            // của JVHD (thử nguồn dự phòng -> báo lỗi -> quay về grid).
             setTimeout(function () { handleMoviePlaybackError(); }, 0);
         });
         // [BinTV QUALITY 2026-08] LIVE: sau khi manifest that duoc phan tich, lap
@@ -6561,8 +6561,8 @@
         return "";
     }
 
-    // Fetch qua proxy native (MediaProxyServer) - cáº§n cho nguá»“n cÃ³ WAF cháº·n
-    // UA TV/Android (stripchat tráº£ 406 khi tháº¥y Accept */* hoáº·c UA Android/TV).
+    // Fetch qua proxy native (MediaProxyServer) - cần cho nguồn có WAF chặn
+    // UA TV/Android (stripchat trả 406 khi thấy Accept */* hoặc UA Android/TV).
     function jvhdProxiedFetchUrl(url, referer) {
         try {
             if (window.AndroidBridge && typeof window.AndroidBridge.proxyMedia === "function") {
@@ -6573,11 +6573,11 @@
         return "";
     }
 
-    // Táº£i text nguá»“n live: thá»­ theo thá»© tá»± Æ°u tiÃªn (proxy hoáº·c trá»±c tiáº¿p),
-    // tá»± Ä‘á»™ng chuyá»ƒn cÃ¡ch cÃ²n láº¡i náº¿u cÃ¡ch trÆ°á»›c lá»—i (406/timeout/máº¡ng).
-    // [BinTV FIX 2026-08] Tráº£ vá» request Ä‘ang cháº¡y Ä‘á»ƒ caller abort Ä‘Æ°á»£c (cancelJvhdResolution).
-    // [BinTV LIVE-SPEED 2026-08] ThÃªm timeoutMs (máº·c Ä‘á»‹nh giá»¯ nguyÃªn JVHD_REQUEST_TIMEOUT):
-    // manifest HLS ráº¥t nhá» -> timeout ngáº¯n giÃºp failover nhanh thay vÃ¬ chá» 12s.
+    // Tải text nguồn live: thử theo thứ tự ưu tiên (proxy hoặc trực tiếp),
+    // tự động chuyển cách còn lại nếu cách trước lỗi (406/timeout/mạng).
+    // [BinTV FIX 2026-08] Trả về request đang chạy để caller abort được (cancelJvhdResolution).
+    // [BinTV LIVE-SPEED 2026-08] Thêm timeoutMs (mặc định giữ nguyên JVHD_REQUEST_TIMEOUT):
+    // manifest HLS rất nhỏ -> timeout ngắn giúp failover nhanh thay vì chờ 12s.
     function jvhdLoadLiveText(url, preferProxy, callback, timeoutMs) {
         var attempts = preferProxy ? [true, false] : [false, true];
         var attemptIndex = 0;
@@ -6596,7 +6596,7 @@
         return nextAttempt();
     }
 
-    // QuÃ©t JSON cÃ¢n báº±ng ngoáº·c (bá» qua ngoáº·c náº±m trong chuá»—i "..." ).
+    // Quét JSON cân bằng ngoặc (bỏ qua ngoặc nằm trong chuỗi "..." ).
     function jvhdExtractBalancedJson(text, startIndex) {
         var depth = 0, inString = false, escaped = false;
         for (var i = startIndex; i < text.length; i++) {
@@ -6618,13 +6618,13 @@
     }
 
     function jvhdNormalizeStripchatUrl(url) {
-        // Miá»n mirror *.stripchats.io Ä‘Ã£ bá»‹ WAF cháº·n (406), Ä‘á»•i vá» *.stripchat.com.
+        // Miền mirror *.stripchats.io đã bị WAF chặn (406), đổi về *.stripchat.com.
         return String(url || "").replace(/^(https?:\/\/)([^./]+\.)?stripchats\.io\//i, function (all, protocol, sub) {
             return protocol + (sub || "vi.") + "stripchat.com/";
         });
     }
 
-    // Giáº£i mÃ£ URL chá»©a escape kiá»ƒu \\u002F / \\/ (trang cÃ³ thá»ƒ nhÃºng JSON 2 láº§n).
+    // Giải mã URL chứa escape kiểu \\u002F / \\/ (trang có thể nhúng JSON 2 lần).
     function jvhdDecodeEscapedUrlValue(value) {
         var text = String(value == null ? "" : value);
         if (text.indexOf("\\") === -1) return text;
@@ -6647,12 +6647,12 @@
             if (!username || seen[username] || !/^https?:\/\//.test(playlist)) return;
             if (model.isLive === false || model.isOnline === false) return;
             seen[username] = true;
-            // [BinTV LIVE-PREVIEW v2 2026-08] DÃ¹ng ÄÃšNG há»‡ thá»‘ng thumbnail mÃ 
-            // trang web dÃ¹ng khi duyá»‡t báº±ng trÃ¬nh duyá»‡t: áº£nh frame tháº­t chá»¥p tá»«
-            // luá»“ng live táº¡i img.doppiocdn.net/snapshot/{modelId}/{snapshotTimestamp}
-            // (modelId + snapshotTimestamp cÃ³ sáºµn trong dá»¯ liá»‡u nguá»“n; Ä‘Ã£ kiá»ƒmè¯
-            // trÃªn trang tháº­t). CÃ¡c URL static-proxy.strpst.com/previews... chá»‰
-            // cÃ²n lÃ  phÆ°Æ¡ng Ã¡n dá»± phÃ²ng khi snapshot khÃ´ng cÃ³.
+            // [BinTV LIVE-PREVIEW v2 2026-08] Dùng ĐÚNG hệ thống thumbnail mà
+            // trang web dùng khi duyệt bằng trình duyệt: ảnh frame thật chụp từ
+            // luồng live tại img.doppiocdn.net/snapshot/{modelId}/{snapshotTimestamp}
+            // (modelId + snapshotTimestamp có sẵn trong dữ liệu nguồn; đã kiểm证
+            // trên trang thật). Các URL static-proxy.strpst.com/previews... chỉ
+            // còn là phương án dự phòng khi snapshot không có.
             var previewSmallUrl = String(model.previewUrlThumbSmall || "");
             var liveAvatarUrl = String(model.avatarUrl || "");
             var liveStamp = String(model.snapshotTimestamp || Math.floor(Date.now() / 1000));
@@ -6660,8 +6660,8 @@
             if (typeof model.id === "number" && model.id > 0) modelId = String(model.id);
             else if (typeof model.streamName !== "undefined" && /^\d+$/.test(String(model.streamName))) modelId = String(model.streamName);
             if (!modelId) modelId = jvhdStripchatModelIdFromUrl(streamUrl || playlist);
-            // Base refresh dáº¡ng path: {base}{ts}. ts quÃ¡ khá»© -> CDN luÃ´n tráº£ frame
-            // Má»šI NHáº¤T cá»§a luá»“ng (ts tÆ°Æ¡ng lai sáº½ 404 nÃªn refresh luÃ´n dÃ¹ng now-60).
+            // Base refresh dạng path: {base}{ts}. ts quá khứ -> CDN luôn trả frame
+            // MỚI NHẤT của luồng (ts tương lai sẽ 404 nên refresh luôn dùng now-60).
             var doppiocdnSnapshotBase = modelId ? "https://img.doppiocdn.net/snapshot/" + modelId + "/" : "";
             var poster = doppiocdnSnapshotBase ? (doppiocdnSnapshotBase + liveStamp) : (previewSmallUrl || liveAvatarUrl);
             var posterRefreshBase = doppiocdnSnapshotBase;
@@ -6670,14 +6670,14 @@
             if (liveAvatarUrl) posterFallbacks.push(liveAvatarUrl);
             var metaParts = [];
             if (model.isHd) metaParts.push("HD");
-            if (typeof model.viewersCount === "number" && model.viewersCount >= 0) metaParts.push(model.viewersCount + " ngÆ°á»i xem");
-            // Playlist gá»‘c thÆ°á»ng lÃ  <id>_240p.m3u8; Ä‘á»•i sang _auto.m3u8 (adaptive).
-            // [BinTV FIX] Giá»¯ nguyÃªn query (psch/pkey - token xÃ¡c thá»±c cá»§a CDN).
-            // TrÆ°á»›c Ä‘Ã¢y regex nuá»‘t máº¥t query -> request khÃ´ng token, CDN tráº£ vá»
-            // video promo/quáº£ng cÃ¡o thay vÃ¬ luá»“ng live tháº­t.
+            if (typeof model.viewersCount === "number" && model.viewersCount >= 0) metaParts.push(model.viewersCount + " người xem");
+            // Playlist gốc thường là <id>_240p.m3u8; đổi sang _auto.m3u8 (adaptive).
+            // [BinTV FIX] Giữ nguyên query (psch/pkey - token xác thực của CDN).
+            // Trước đây regex nuốt mất query -> request không token, CDN trả về
+            // video promo/quảng cáo thay vì luồng live thật.
             var streamUrl = playlist.replace(/_(?:auto|\d+p(?:_blurred)?)(\.m3u8(?:\?[^\s]*)?)$/i, "_auto$1");
             if (!/\.m3u8(?:\?|$)/i.test(streamUrl)) streamUrl = playlist;
-            // Fallback theo preset cháº¥t lÆ°á»£ng mÃ  trang khai bÃ¡o cho tá»«ng model.
+            // Fallback theo preset chất lượng mà trang khai báo cho từng model.
             var fallbackUrls = [];
             var presets = Array.isArray(model.presets) ? model.presets : [];
             var qualityPresets = [];
@@ -6693,13 +6693,13 @@
             if (playlist !== streamUrl && fallbackUrls.indexOf(playlist) === -1 && fallbackUrls.length < 3) fallbackUrls.push(playlist);
             var streamFallbacks = [];
             for (var f = 0; f < fallbackUrls.length; f++) streamFallbacks.push({ url: fallbackUrls[f], score: 100 });
-            // [BinTV FIX 2026-08] modelId Ä‘Ã£ tÃ­nh á»Ÿ trÃªn (dÃ¹ng cho cáº£ poster
-            // snapshot doppiocdn láº«n dá»±ng master m3u8 theo pkey khi click tháº»).
+            // [BinTV FIX 2026-08] modelId đã tính ở trên (dùng cho cả poster
+            // snapshot doppiocdn lẫn dựng master m3u8 theo pkey khi click thẻ).
             items.push({
                 title: username,
-                meta: metaParts.join(" Â· "),
+                meta: metaParts.join(" · "),
                 poster: absoluteUrl(pageUrl, String(poster)),
-                // [BinTV LIVE-PREVIEW 2026-08] ná»n táº£ng lÃ m má»›i áº£nh Ä‘á»‹nh ká»³ (xem refreshJvhdLivePosters).
+                // [BinTV LIVE-PREVIEW 2026-08] nền tảng làm mới ảnh định kỳ (xem refreshJvhdLivePosters).
                 posterRefreshBase: posterRefreshBase ? absoluteUrl(pageUrl, posterRefreshBase) : "",
                 posterFallbacks: posterFallbacks.map(function (fallbackUrl) { return absoluteUrl(pageUrl, fallbackUrl); }),
                 url: originInfo.origin + "/" + username,
@@ -6734,7 +6734,7 @@
             }
         }
         if (!items.length) {
-            // Dá»± phÃ²ng: quÃ©t thÃ´ cáº·p username/hlsPlaylist náº¿u Ä‘á»•i cáº¥u trÃºc JSON.
+            // Dự phòng: quét thô cặp username/hlsPlaylist nếu đổi cấu trúc JSON.
             var pattern = /\"username\"\s*:\s*\"([^\"]+)\"[\s\S]{0,2500}?\"hlsPlaylist\"\s*:\s*\"(https?:[^\"]+)\"/g;
             var match;
             while ((match = pattern.exec(text)) && items.length < 96) {
@@ -6783,17 +6783,17 @@
             if (!room || typeof room.username !== "string" || !room.username) continue;
             if (room.has_password === true) continue;
             var metaParts = [];
-            if (typeof room.display_age === "number" && room.display_age > 0) metaParts.push(room.display_age + " tuá»•i");
-            if (typeof room.num_users === "number" && room.num_users >= 0) metaParts.push(room.num_users + " ngÆ°á»i xem");
-            // [BinTV LIVE-PREVIEW 2026-08] roomimg cá»§a chaturbate lÃ  snapshot tá»«
-            // luá»“ng live, CDN lÃ m má»›i liÃªn tá»¥c -> thÃªm stamp chá»‘ng cache + refresh
-            // Ä‘á»‹nh ká»³ cho tháº» (giá»‘ng LIVE stripchat), khÃ´ng Ä‘á»•i gÃ¬ khÃ¡c.
+            if (typeof room.display_age === "number" && room.display_age > 0) metaParts.push(room.display_age + " tuổi");
+            if (typeof room.num_users === "number" && room.num_users >= 0) metaParts.push(room.num_users + " người xem");
+            // [BinTV LIVE-PREVIEW 2026-08] roomimg của chaturbate là snapshot từ
+            // luồng live, CDN làm mới liên tục -> thêm stamp chống cache + refresh
+            // định kỳ cho thẻ (giống LIVE stripchat), không đổi gì khác.
             var cbPosterBase = absoluteUrl(pageUrl, String(room.img || ""));
             var cbRefreshable = /roomimg\.stream\.highwebmedia\.com/i.test(cbPosterBase);
             var cbPoster = cbRefreshable ? (cbPosterBase + (cbPosterBase.indexOf("?") >= 0 ? "&" : "?") + "v=" + Math.floor(Date.now() / 1000)) : cbPosterBase;
             items.push({
                 title: room.username,
-                meta: metaParts.join(" Â· "),
+                meta: metaParts.join(" · "),
                 poster: cbPoster,
                 posterRefreshBase: cbRefreshable ? cbPosterBase : "",
                 posterFallbacks: [],
@@ -6806,7 +6806,7 @@
         return items;
     }
 
-    // Láº¥y stream HLS trá»±c tiáº¿p tá»« trang phÃ²ng chaturbate (initialRoomDossier).
+    // Lấy stream HLS trực tiếp từ trang phòng chaturbate (initialRoomDossier).
     function jvhdExtractChaturbateStream(html) {
         var text = String(html || "");
         var dossierMatch = text.match(/window\.initialRoomDossier\s*=\s*("(?:[^"\\]|\\.)*")/);
@@ -6834,28 +6834,28 @@
     }
 
     /* =====================================================
-       [BinTV FIX 2026-08] LIVE (stripchat) - cÆ¡ cháº¿ báº£o vá»‡ má»›i cá»§a CDN "Mouflon"
-       (Ã¡p dá»¥ng tá»« khoáº£ng 08/2025, khiáº¿n má»i báº£n phÃ¡t cÅ© chá»‰ cháº¡y video promo):
+       [BinTV FIX 2026-08] LIVE (stripchat) - cơ chế bảo vệ mới của CDN "Mouflon"
+       (áp dụng từ khoảng 08/2025, khiến mọi bản phát cũ chỉ chạy video promo):
 
-       1. Trang danh sÃ¡ch váº«n nhÃºng hlsPlaylist nhÆ°ng CHá»ˆ LÃ€ master m3u8 KHÃ”NG
+       1. Trang danh sách vẫn nhúng hlsPlaylist nhưng CHỈ LÀ master m3u8 KHÔNG
           token: https://edge-hls.doppiocdn.X/hls/{id}/master/{id}_NNNp.m3u8
-       2. Trang phÃ²ng (vi.stripchat.com/{username}) KHÃ”NG cÃ²n nhÃºng hlsPlaylist
-          trong __PRELOADED_STATE__ ná»¯a -> cÃ¡ch "resolve token tá»« trang phÃ²ng"
-          cá»§a báº£n cÅ© luÃ´n tháº¥t báº¡i vÃ  rÆ¡i vá» playlist danh sÃ¡ch Ä‘Ã£ lá»—i thá»i.
-       3. Master luÃ´n tráº£ 200, nhÆ°ng cÃ¡c playlist con (media-hls.../{id}_NNNp.m3u8)
-          náº¿u KHÃ”NG kÃ¨m pkey há»£p lá»‡ sáº½ bá»‹ 302 sang /cpa/v2/stream.m3u8 -
-          playlist Ä‘Ã¡nh dáº¥u #EXT-X-MOUFLON-ADVERT (video quáº£ng cÃ¡o/promo).
-          ÄÃ¢y chÃ­nh lÃ  "video giá»›i thiá»‡u" ngÆ°á»i dÃ¹ng tháº¥y khi báº¥m tháº» LIVE.
-       4. pkey lÃ  khÃ³a cÃ´ng khai nhÃºng trong player MMP cá»§a stripchat
-          (img.doppiocdn.com/player/mmp/v{ver}/main.js, hÃ m
-          searchParams.set("pkey","...")). Gá»i master kÃ¨m ?pkey=... thÃ¬ CDN tá»±
-          nhÃºng pkey vÃ o tá»«ng variant -> media playlist tráº£ vá» sáº¡ch (khÃ´ng cÃ²n
-          tag MOUFLON), phÃ¡t Ä‘Æ°á»£c báº±ng hls.js chuáº©n (HLS fMP4, CORS *).
+       2. Trang phòng (vi.stripchat.com/{username}) KHÔNG còn nhúng hlsPlaylist
+          trong __PRELOADED_STATE__ nữa -> cách "resolve token từ trang phòng"
+          của bản cũ luôn thất bại và rơi về playlist danh sách đã lỗi thời.
+       3. Master luôn trả 200, nhưng các playlist con (media-hls.../{id}_NNNp.m3u8)
+          nếu KHÔNG kèm pkey hợp lệ sẽ bị 302 sang /cpa/v2/stream.m3u8 -
+          playlist đánh dấu #EXT-X-MOUFLON-ADVERT (video quảng cáo/promo).
+          Đây chính là "video giới thiệu" người dùng thấy khi bấm thẻ LIVE.
+       4. pkey là khóa công khai nhúng trong player MMP của stripchat
+          (img.doppiocdn.com/player/mmp/v{ver}/main.js, hàm
+          searchParams.set("pkey","...")). Gọi master kèm ?pkey=... thì CDN tự
+          nhúng pkey vào từng variant -> media playlist trả về sạch (không còn
+          tag MOUFLON), phát được bằng hls.js chuẩn (HLS fMP4, CORS *).
 
-       Luá»“ng sá»­a lá»—i: click tháº» -> dá»±ng master ?pkey= -> kiá»ƒm tra master cÃ²n
-       "sá»‘ng" + variant sáº¡ch -> phÃ¡t trá»±c tiáº¿p báº±ng hls.js. Náº¿u pkey cÅ© bá»‹ tá»«
-       chá»‘i -> táº£i trang phÃ²ng láº¥y mmpVersion -> táº£i main.js cá»§a player láº¥y
-       pkey má»›i -> thá»­ láº¡i (cache localStorage 7 ngÃ y).
+       Luồng sửa lỗi: click thẻ -> dựng master ?pkey= -> kiểm tra master còn
+       "sống" + variant sạch -> phát trực tiếp bằng hls.js. Nếu pkey cũ bị từ
+       chối -> tải trang phòng lấy mmpVersion -> tải main.js của player lấy
+       pkey mới -> thử lại (cache localStorage 7 ngày).
        ===================================================== */
 
     var JVHD_STRIPCHAT_PKEY_FALLBACK = "B0p93vi8Uj6AYyZb"; // pkey player MMP v2.12.0 (2026-08)
@@ -6898,7 +6898,7 @@
         return "";
     }
 
-    // Host master Æ°u tiÃªn theo playlist cá»§a trang danh sÃ¡ch + cÃ¡c CDN dá»± phÃ²ng.
+    // Host master ưu tiên theo playlist của trang danh sách + các CDN dự phòng.
     function jvhdStripchatHostList(primary) {
         var hosts = [];
         var candidates = [primary, "edge-hls.doppiocdn.com", "edge-hls.doppiocdn.net", "edge-hls.doppiocdn.org"];
@@ -6913,14 +6913,14 @@
         return "https://" + host + "/hls/" + modelId + "/master/" + modelId + "_auto.m3u8?pkey=" + encodeURIComponent(pkey);
     }
 
-    // Master "sá»‘ng": cÃ³ biáº¿n thá»ƒ (EXT-X-STREAM-INF) vÃ  khÃ´ng pháº£i playlist quáº£ng cÃ¡o.
+    // Master "sống": có biến thể (EXT-X-STREAM-INF) và không phải playlist quảng cáo.
     function jvhdStripchatMasterIsLive(text) {
         var body = String(text || "");
         return body.indexOf("#EXT-X-STREAM-INF") !== -1 &&
             body.indexOf("MOUFLON-ADVERT") === -1 && body.indexOf("/cpa/") === -1;
     }
 
-    // Media playlist sáº¡ch = pkey Ä‘Æ°á»£c CDN cháº¥p nháº­n (khÃ´ng cÃ²n tag MOUFLON/ADVERT).
+    // Media playlist sạch = pkey được CDN chấp nhận (không còn tag MOUFLON/ADVERT).
     function jvhdStripchatMediaIsClean(text) {
         var body = String(text || "");
         return body.indexOf("#EXTINF") !== -1 &&
@@ -6937,7 +6937,7 @@
         return urls;
     }
 
-    // ThÃ´ng tin player MMP (láº¥y pkey) tá»« HTML trang stripchat báº¥t ká»³.
+    // Thông tin player MMP (lấy pkey) từ HTML trang stripchat bất kỳ.
     function jvhdStripchatPlayerInfoFromHtml(html) {
         var text = String(html || "");
         var versionMatch = text.match(/\"mmpVersion\"\s*:\s*\"([^\"]{1,24})\"/);
@@ -6948,7 +6948,7 @@
         };
     }
 
-    // id phÃ²ng live tá»« __PRELOADED_STATE__ -> viewCam.model (id | streamName).
+    // id phòng live từ __PRELOADED_STATE__ -> viewCam.model (id | streamName).
     function jvhdStripchatModelIdFromHtml(html) {
         var text = String(html || "");
         var found = "";
@@ -6977,7 +6977,7 @@
         return found;
     }
 
-    // Táº£i main.js cá»§a player MMP vÃ  nhá»• pkey má»›i nháº¥t (searchParams.set("pkey","...")).
+    // Tải main.js của player MMP và nhổ pkey mới nhất (searchParams.set("pkey","...")).
     function jvhdStripchatFetchPkey(playerInfo, callback) {
         var origin = playerInfo && playerInfo.origin ? playerInfo.origin : "https://img.doppiocdn.com/player/mmp";
         var version = playerInfo && playerInfo.version ? String(playerInfo.version) : "";
@@ -6990,15 +6990,15 @@
         });
     }
 
-    // Resolve livestream stripchat: master?pkey= -> xÃ¡c nháº­n variant sáº¡ch -> playback.
-    // [BinTV LIVE-SPEED 2026-08] TÄƒng tá»‘c pháº£n há»“i khi click tháº» LIVE (logic kiá»ƒm
-    // tra giá»¯ nguyÃªn 100%: master "sá»‘ng" + variant sáº¡ch + refresh pkey nhÆ° cÅ©):
-    //  1. Cache master ÄÃƒ XÃC THá»°C theo modelId (TTL 60s) -> click láº¡i phÃ¡t ngay.
-    //  2. Cháº¡y SONG SONG 4 host CDN (host nÃ o tráº£ lá»i trÆ°á»›c dÃ¹ng host Ä‘Ã³) thay vÃ¬
-    //     thá»­ tuáº§n tá»± má»—i host 12s -> háº¿t cáº£nh chá» hÃ ng chá»¥c giÃ¢y khi host Ä‘áº§u cháº­m.
-    //  3. Timeout manifest ngáº¯n (7s) -> failover nhanh.
-    //  4. Warm-up ná»n: ngay khi grid LIVE hiá»ƒn thá»‹, resolve trÆ°á»›c tháº» Ä‘áº§u tiÃªn
-    //     (ká»ƒ cáº£ refresh pkey náº¿u cáº§n) Ä‘á»ƒ tá»›i lÃºc ngÆ°á»i dÃ¹ng click lÃ  cÃ³ sáºµn káº¿t quáº£.
+    // Resolve livestream stripchat: master?pkey= -> xác nhận variant sạch -> playback.
+    // [BinTV LIVE-SPEED 2026-08] Tăng tốc phản hồi khi click thẻ LIVE (logic kiểm
+    // tra giữ nguyên 100%: master "sống" + variant sạch + refresh pkey như cũ):
+    //  1. Cache master ĐÃ XÁC THỰC theo modelId (TTL 60s) -> click lại phát ngay.
+    //  2. Chạy SONG SONG 4 host CDN (host nào trả lời trước dùng host đó) thay vì
+    //     thử tuần tự mỗi host 12s -> hết cảnh chờ hàng chục giây khi host đầu chậm.
+    //  3. Timeout manifest ngắn (7s) -> failover nhanh.
+    //  4. Warm-up nền: ngay khi grid LIVE hiển thị, resolve trước thẻ đầu tiên
+    //     (kể cả refresh pkey nếu cần) để tới lúc người dùng click là có sẵn kết quả.
     var JVHD_LIVE_MANIFEST_TIMEOUT = 7000;
     var JVHD_LIVE_MASTER_TTL = 60000;
     var jvhdLiveVerifiedMasters = {};
@@ -7020,7 +7020,7 @@
             jvhdStripchatModelIdFromUrl(item ? item.streamUrl : "") ||
             jvhdStripchatModelIdFromHtml(roomHtml);
         if (!modelId) { onDone(null); return; }
-        // [BinTV LIVE-SPEED] ÄÃ£ verify trong 60s qua -> tráº£ ngay khÃ´ng fetch láº¡i.
+        // [BinTV LIVE-SPEED] Đã verify trong 60s qua -> trả ngay không fetch lại.
         var verifiedMaster = jvhdVerifiedStripchatMaster(modelId);
         if (verifiedMaster) {
             onDone({
@@ -7039,8 +7039,8 @@
 
         function attemptPkey(pkey, refreshed) {
             if (!alive()) return;
-            // [BinTV LIVE-SPEED] Äua song song táº¥t cáº£ host: host tráº£ lá»i master
-            // "sá»‘ng" trÆ°á»›c sáº½ Ä‘Æ°á»£c probe variant; cÃ¡c request cÃ²n láº¡i bá»‹ bá» qua.
+            // [BinTV LIVE-SPEED] Đua song song tất cả host: host trả lời master
+            // "sống" trước sẽ được probe variant; các request còn lại bị bỏ qua.
             var finished = 0;
             var won = false;
             var requests = [];
@@ -7061,8 +7061,8 @@
                         finished++;
                         if (!error && jvhdStripchatMasterIsLive(text)) {
                             won = true;
-                            // [BinTV LIVE-SPEED] Host nÃ y tháº¯ng: há»§y ná»‘t cÃ¡c request
-                            // thua cÃ²n Ä‘ang treo (chÃºng Ä‘Ã£ bá»‹ bá» qua bá»Ÿi cá» `won`).
+                            // [BinTV LIVE-SPEED] Host này thắng: hủy nốt các request
+                            // thua còn đang treo (chúng đã bị bỏ qua bởi cờ `won`).
                             try { tracker.abort(); } catch (killLosersError) {}
                             probeVariant(masterUrl, text, index, pkey, refreshed);
                         } else if (finished >= hosts.length && !won) {
@@ -7079,12 +7079,12 @@
             if (!alive()) return;
             var variants = jvhdStripchatVariantUrls(masterText);
             if (!variants.length) {
-                // Master nÃ y khÃ´ng cÃ³ variant dÃ¹ng Ä‘Æ°á»£c -> pkey cÃ³ thá»ƒ há»ng.
+                // Master này không có variant dùng được -> pkey có thể hỏng.
                 if (!refreshed) refreshPkey(pkey);
                 else onDone(null);
                 return;
             }
-            // Variant cuá»‘i = cháº¥t lÆ°á»£ng tháº¥p nháº¥t (probe ráº» nháº¥t); URL Ä‘Ã£ tá»± chá»©a pkey.
+            // Variant cuối = chất lượng thấp nhất (probe rẻ nhất); URL đã tự chứa pkey.
             jvhdResolveRequest = jvhdLoadLiveText(variants[variants.length - 1], false, function (error, text) {
                 jvhdResolveRequest = null;
                 if (!alive()) return;
@@ -7094,7 +7094,7 @@
                         if (h === hostIndex) continue;
                         alternates.push({ url: jvhdStripchatMasterUrl(hosts[h], modelId, pkey), score: 100 });
                     }
-                    // [BinTV LIVE-SPEED] LÆ°u láº¡i master Ä‘Ã£ verify (TTL ngáº¯n) cho láº§n click sau.
+                    // [BinTV LIVE-SPEED] Lưu lại master đã verify (TTL ngắn) cho lần click sau.
                     jvhdSaveStripchatVerifiedMaster(modelId, masterUrl, alternates);
                     onDone({
                         main: { url: masterUrl },
@@ -7104,7 +7104,7 @@
                         stripchatDirect: true
                     });
                 } else if (!refreshed) {
-                    // Playlist bá»‹ mÃ£ hoÃ¡ MOUFLON/ADVERT -> pkey khÃ´ng cÃ²n há»£p lá»‡.
+                    // Playlist bị mã hoá MOUFLON/ADVERT -> pkey không còn hợp lệ.
                     refreshPkey(pkey);
                 } else {
                     onDone(null);
@@ -7117,7 +7117,7 @@
             triedPkeys[oldPkey] = true;
             var playerInfo = jvhdStripchatPlayerInfoFromHtml(roomHtml);
             if (playerInfo.version) { fetchPkeyFromPlayer(playerInfo); return; }
-            // ChÆ°a cÃ³ mmpVersion: táº£i trang phÃ²ng (proxy trÆ°á»›c, trá»±c tiáº¿p sau).
+            // Chưa có mmpVersion: tải trang phòng (proxy trước, trực tiếp sau).
             var info = jvhdUrlInfo(item.url, item.url);
             var referer = info ? info.origin + "/" : "";
             var proxied = jvhdProxiedFetchUrl(item.url, referer);
@@ -7129,8 +7129,8 @@
                     if (html) {
                         roomHtml = html;
                         var playerInfoFromHtml = {};
-                        // Gáº§n nhÆ° khÃ´ng thá»ƒ lá»—i, nhÆ°ng bá»c try Ä‘á»ƒ má»™t exception parse khÃ´ng
-                        // lÃ m cháº¿t ngáº§m chuá»—i resolve (callback bá»‹ requestJvhdText nuá»‘t).
+                        // Gần như không thể lỗi, nhưng bọc try để một exception parse không
+                        // làm chết ngầm chuỗi resolve (callback bị requestJvhdText nuốt).
                         try {
                             var idFromHtml = jvhdStripchatModelIdFromHtml(html);
                             if (idFromHtml && !String(item.modelId || "")) modelId = idFromHtml;
@@ -7162,11 +7162,11 @@
         attemptPkey(jvhdStripchatCachedPkey(), false);
     }
 
-    // [BinTV LIVE-SPEED 2026-08] Warm-up ná»n: resolve trÆ°á»›c tháº» LIVE Ä‘áº§u tiÃªn ngay
-    // khi grid hiá»ƒn thá»‹ (ká»ƒ cáº£ chuá»—i refresh pkey náº¿u pkey cÅ© háº¿t háº¡n) Ä‘á»ƒ tá»›i lÃºc
-    // ngÆ°á»i dÃ¹ng click, master Ä‘Ã£ sáºµn sÃ ng trong cache -> phÃ¡t gáº§n nhÆ° tá»©c thÃ¬.
-    // Cháº¡y ngáº§m báº±ng guard riÃªng, tá»± vÃ´ hiá»‡u khi ngÆ°á»i dÃ¹ng click (khÃ´ng cáº£n trá»Ÿ
-    // luá»“ng resolve chÃ­nh) vÃ  khi mÃ n hÃ¬nh JVHD Ä‘Ã³ng.
+    // [BinTV LIVE-SPEED 2026-08] Warm-up nền: resolve trước thẻ LIVE đầu tiên ngay
+    // khi grid hiển thị (kể cả chuỗi refresh pkey nếu pkey cũ hết hạn) để tới lúc
+    // người dùng click, master đã sẵn sàng trong cache -> phát gần như tức thì.
+    // Chạy ngầm bằng guard riêng, tự vô hiệu khi người dùng click (không cản trở
+    // luồng resolve chính) và khi màn hình JVHD đóng.
     var jvhdLiveWarmSerial = 0;
     var jvhdLiveWarmRunning = false;
 
@@ -7193,9 +7193,9 @@
         var referer = info ? info.origin + "/" : "";
         var liveHost = info ? jvhdNormalizeHostname(info.hostname) : "";
         var isStripchatRoom = liveHost.indexOf("stripchat") !== -1;
-        // [BinTV FIX 2026-08] LIVE (stripchat): trang phÃ²ng khÃ´ng cÃ²n nhÃºng hlsPlaylist;
-        // dá»±ng master m3u8 kÃ¨m pkey cá»§a CDN Mouflon vÃ  xÃ¡c nháº­n playlist sáº¡ch
-        // trÆ°á»›c khi phÃ¡t (xem khá»‘i [BinTV FIX 2026-08] phÃ­a trÃªn Ä‘á»ƒ biáº¿t chi tiáº¿t).
+        // [BinTV FIX 2026-08] LIVE (stripchat): trang phòng không còn nhúng hlsPlaylist;
+        // dựng master m3u8 kèm pkey của CDN Mouflon và xác nhận playlist sạch
+        // trước khi phát (xem khối [BinTV FIX 2026-08] phía trên để biết chi tiết).
         if (isStripchatRoom) {
             jvhdResolveStripchatLive(item, "", token, function (playback) {
                 if (token !== jvhdResolveToken || !jvhdResolveInProgress) return;
@@ -7228,16 +7228,16 @@
         attempt(false);
     }
 
-    // [BinTV LIVE-MORE 2026-08] Trang danh sÃ¡ch LIVE (stripchat) chá»‰ nhÃºng ~37
-    // model Ä‘áº§u trong __PRELOADED_STATE__ trong khi trang web cÃ²n nhiá»u hÆ¡n
-    // (filteredCount tá»›i hÃ ng trÄƒm). Sau khi grid Ä‘áº§u tiÃªn hiá»ƒn thá»‹, gá»i ná»n
-    // Ä‘Ãºng API mÃ  trang web dÃ¹ng (/api/front/v2/models?primaryTag=girls&
-    // requestPath=<danh sÃ¡ch>&limit=60) rá»“i Gá»˜P cÃ¡c model cÃ²n thiáº¿u vÃ o grid:
-    // - model API khÃ´ng cÃ³ hlsPlaylist nhÆ°ng cÃ³ id/streamName -> dá»±ng master
-    //   URL Ä‘Ãºng nhÆ° resolver váº«n lÃ m (pkey Ä‘Æ°á»£c gáº¯n khi click), nÃªn phÃ¡t bÃ¬nh
-    //   thÆ°á»ng; poster váº«n dÃ¹ng Ä‘Ãºng cÆ¡ cháº¿ snapshot doppiocdn cá»§a trang web.
-    // - Bá» qua má»i lá»—i (404/JSON Ä‘á»•i dáº¡ng...) má»™t cÃ¡ch im láº·ng: grid SSR gá»‘c
-    //   Ä‘Ã£ hiá»ƒn thá»‹, Ä‘Ã¢y chá»‰ lÃ  "thÃªm ná»™i dung" khÃ´ng báº¯t buá»™c.
+    // [BinTV LIVE-MORE 2026-08] Trang danh sách LIVE (stripchat) chỉ nhúng ~37
+    // model đầu trong __PRELOADED_STATE__ trong khi trang web còn nhiều hơn
+    // (filteredCount tới hàng trăm). Sau khi grid đầu tiên hiển thị, gọi nền
+    // đúng API mà trang web dùng (/api/front/v2/models?primaryTag=girls&
+    // requestPath=<danh sách>&limit=60) rồi GỘP các model còn thiếu vào grid:
+    // - model API không có hlsPlaylist nhưng có id/streamName -> dựng master
+    //   URL đúng như resolver vẫn làm (pkey được gắn khi click), nên phát bình
+    //   thường; poster vẫn dùng đúng cơ chế snapshot doppiocdn của trang web.
+    // - Bỏ qua mọi lỗi (404/JSON đổi dạng...) một cách im lặng: grid SSR gốc
+    //   đã hiển thị, đây chỉ là "thêm nội dung" không bắt buộc.
     function jvhdBoostStripchatList(src, fetchUrl, loadToken, index) {
         if (!jvhdAllItems.length || jvhdAllItems.length >= 96) return;
         var info = jvhdUrlInfo(fetchUrl, fetchUrl);
@@ -7281,10 +7281,10 @@
                 if (avatarUrl) posterFallbacks.push(absoluteUrl(fetchUrl, avatarUrl));
                 var metaParts = [];
                 if (model.isHd) metaParts.push("HD");
-                if (typeof model.viewersCount === "number" && model.viewersCount >= 0) metaParts.push(model.viewersCount + " ngÆ°á»i xem");
+                if (typeof model.viewersCount === "number" && model.viewersCount >= 0) metaParts.push(model.viewersCount + " người xem");
                 jvhdAllItems.push({
                     title: username,
-                    meta: metaParts.join(" Â· "),
+                    meta: metaParts.join(" · "),
                     poster: absoluteUrl(fetchUrl, snapshotBase + liveStamp),
                     posterRefreshBase: absoluteUrl(fetchUrl, snapshotBase),
                     posterFallbacks: posterFallbacks,
@@ -7318,11 +7318,11 @@
             }
             jvhdLoading = false;
             if (jvhdScreenOpen) { renderJvhdGrid(); updateJvhdFocus(); }
-            // [BinTV LIVE-SPEED 2026-08] LIVE (stripchat): warm-up ngáº§m tháº» Ä‘áº§u
-            // tiÃªn ngay khi grid hiá»‡n - pkey/master/probe sáºµn sÃ ng trÆ°á»›c khi click.
+            // [BinTV LIVE-SPEED 2026-08] LIVE (stripchat): warm-up ngầm thẻ đầu
+            // tiên ngay khi grid hiện - pkey/master/probe sẵn sàng trước khi click.
             if (extractor === "stripchat" && jvhdAllItems.length) jvhdWarmStripchatLive(jvhdAllItems);
-            // [BinTV LIVE-MORE 2026-08] Gá»™p thÃªm model tá»« API phÃ¢n trang cá»§a
-            // trang web (grid Ä‘Ã£ hiá»ƒn thá»‹ sáºµn, viá»‡c nÃ y cháº¡y ná»n vÃ  im láº·ng).
+            // [BinTV LIVE-MORE 2026-08] Gộp thêm model từ API phân trang của
+            // trang web (grid đã hiển thị sẵn, việc này chạy nền và im lặng).
             if (extractor === "stripchat" && jvhdAllItems.length) jvhdBoostStripchatList(src, fetchUrl, loadToken, index);
         });
     }
@@ -7339,15 +7339,15 @@
         updateJvhdFocus();
         var src = jvhdSources[index];
         var loadToken = ++jvhdSourceLoadToken;
-        // [BinTV] LIVE / NEW LIVE (extract_stream): dÃ¹ng luá»“ng táº£i livestream riÃªng,
-        // cÃ¡c nguá»“n card HTML (VIDEO HD, PRN HUB, NEW VIDEO) giá»¯ nguyÃªn luá»“ng cÅ©.
+        // [BinTV] LIVE / NEW LIVE (extract_stream): dùng luồng tải livestream riêng,
+        // các nguồn card HTML (VIDEO HD, PRN HUB, NEW VIDEO) giữ nguyên luồng cũ.
         if (jvhdIsLiveSource(src)) {
             loadJvhdLiveSource(src, loadToken, index);
             return;
         }
-        // [BinTV ISP-BYPASS 2026-08] Nguá»“n card HTML (VIDEO HD, PRN HUB, NEW
-        // VIDEO): táº£i cÃ³ dá»± phÃ²ng qua proxy native khi nhÃ  máº¡ng cháº·n truy cáº­p
-        // trá»±c tiáº¿p (Viettel/Vina...). Logic scrape/origin giá»¯ nguyÃªn.
+        // [BinTV ISP-BYPASS 2026-08] Nguồn card HTML (VIDEO HD, PRN HUB, NEW
+        // VIDEO): tải có dự phòng qua proxy native khi nhà mạng chặn truy cập
+        // trực tiếp (Viettel/Vina...). Logic scrape/origin giữ nguyên.
         var sourceFetchInfo = jvhdUrlInfo(src.url, src.url);
         var sourceReferer = sourceFetchInfo ? sourceFetchInfo.origin + "/" : "";
         jvhdFetchTextSmart(src.url, JVHD_REQUEST_TIMEOUT, sourceReferer, function (error, response) {
@@ -7680,8 +7680,8 @@
             primary = preferred720;
         }
 
-        // Fallback váº«n chá»‰ láº¥y URL 720p cá»§a Ä‘Ãºng video. 1080p lÃ  lá»±a chá»n
-        // chá»§ Ä‘á»™ng cá»§a ngÆ°á»i dÃ¹ng tá»« timeline, khÃ´ng pháº£i fallback tá»± Ä‘á»™ng.
+        // Fallback vẫn chỉ lấy URL 720p của đúng video. 1080p là lựa chọn
+        // chủ động của người dùng từ timeline, không phải fallback tự động.
         for (var j = 0; j < list.length && alternates.length < 3; j++) {
             var option = list[j];
             var optionFamily = getJvhdMediaFamilyKey(option.url);
@@ -7724,8 +7724,8 @@
             state.visited[entry.url] = true;
             state.pages++;
             var remaining = Math.max(1000, Math.min(JVHD_REQUEST_TIMEOUT, deadline - Date.now()));
-            // [BinTV ISP-BYPASS 2026-08] Táº£i trang cÃ³ dá»± phÃ²ng proxy native khi
-            // nhÃ  máº¡ng cháº·n trá»±c tiáº¿p (thá»© tá»±: tháº³ng -> proxy; URL gá»‘c Ä‘Æ°á»£c giá»¯).
+            // [BinTV ISP-BYPASS 2026-08] Tải trang có dự phòng proxy native khi
+            // nhà mạng chặn trực tiếp (thứ tự: thẳng -> proxy; URL gốc được giữ).
             jvhdResolveRequest = jvhdFetchTextSmart(entry.url, remaining, sourceInfo ? sourceInfo.origin + "/" : "", function (error, response) {
                 jvhdResolveRequest = null;
                 if (token !== jvhdResolveToken || !jvhdResolveInProgress) return;
@@ -7735,7 +7735,7 @@
                 var contentType = String(response.contentType || "").toLowerCase();
                 var directResponse = isJvhdDirectMediaUrl(response.url || entry.url) || /^(?:video|audio)\//.test(contentType) || /mpegurl|dash\+xml/.test(contentType);
                 if (!finalInfo || (!directResponse && expectedInfo && !isSameJvhdOrigin(finalInfo, expectedInfo))) {
-                    // HTTP redirect sang origin khÃ¡c: coi lÃ  popunder/landing vÃ  bá» qua.
+                    // HTTP redirect sang origin khác: coi là popunder/landing và bỏ qua.
                     failOrContinue();
                     return;
                 }
@@ -7761,18 +7761,18 @@
         jvhdResolveToken++;
         jvhdResolveInProgress = false;
         if (jvhdResolveRequest) { try { jvhdResolveRequest.abort(); } catch (abortError) {} jvhdResolveRequest = null; }
-        if (notify) showToast("ÄÃ£ há»§y má»Ÿ video");
+        if (notify) showToast("Đã hủy mở video");
         if (jvhdScreenOpen && !moviePlayerOpen) updateJvhdFocus();
     }
 
-    // Khá»Ÿi Ä‘á»™ng phiÃªn phÃ¡t JVHD dÃ¹ng chung cho cáº£ luá»“ng resolve card (VIDEO HD,
-    // PRN HUB...) vÃ  luá»“ng livestream (LIVE, NEW LIVE) - giá»¯ nguyÃªn hÃ nh vi cÅ©.
+    // Khởi động phiên phát JVHD dùng chung cho cả luồng resolve card (VIDEO HD,
+    // PRN HUB...) và luồng livestream (LIVE, NEW LIVE) - giữ nguyên hành vi cũ.
     function startJvhdPlaybackSession(playback) {
         if (!playback || !playback.main || !playback.main.url) return;
         jvhdPlaybackQueue = [];
-        // [BinTV FIX 2026-08] LIVE (stripchat): master m3u8 Ä‘Ã£ kÃ¨m pkey há»£p lá»‡ ->
-        // phÃ¡t trá»±c tiáº¿p báº±ng hls.js (CDN cho CORS *), khÃ´ng bá»c qua proxy native
-        // Ä‘á»ƒ trÃ¡nh máº¥t query pkey (máº¥t pkey -> CDN tráº£ video quáº£ng cÃ¡o).
+        // [BinTV FIX 2026-08] LIVE (stripchat): master m3u8 đã kèm pkey hợp lệ ->
+        // phát trực tiếp bằng hls.js (CDN cho CORS *), không bọc qua proxy native
+        // để tránh mất query pkey (mất pkey -> CDN trả video quảng cáo).
         jvhdPlaybackUseDirectUrl = playback.stripchatDirect === true;
         jvhdPlaybackFallbacks = Array.isArray(playback.alternates) ? playback.alternates.slice(0) : [];
         jvhdPlaybackQualities = playback.qualities && typeof playback.qualities === "object" ? playback.qualities : {};
@@ -7800,33 +7800,33 @@
         if (!item || !item.url || jvhdResolveInProgress || jvhdPlayerSession) return;
         var source = jvhdSources[jvhdActiveSource];
         var sourceUrl = source && (source.effectiveUrl || source.url);
-        if (!sourceUrl || !isSameJvhdOrigin(item.url, sourceUrl)) { showToast("ÄÃ£ cháº·n liÃªn káº¿t ngoÃ i nguá»“n JVHD"); return; }
+        if (!sourceUrl || !isSameJvhdOrigin(item.url, sourceUrl)) { showToast("Đã chặn liên kết ngoài nguồn JVHD"); return; }
         var content = document.querySelector("#bintv-jvhd-screen .jvhd-content");
         jvhdReturnScrollTop = content ? content.scrollTop : 0;
         jvhdSelectedItem = item;
-        // [BinTV] LIVE / NEW LIVE: phÃ¡t qua Ä‘Ãºng player/luá»“ng JVHD hiá»‡n cÃ³.
-        // LIVE (stripchat) resolve master m3u8 kÃ¨m pkey cá»§a CDN Mouflon (xem khá»‘i
-        // [BinTV FIX 2026-08]); NEW LIVE (chaturbate) má»Ÿ trang phÃ²ng láº¥y stream
-        // tá»« initialRoomDossier nhÆ° cÅ©.
+        // [BinTV] LIVE / NEW LIVE: phát qua đúng player/luồng JVHD hiện có.
+        // LIVE (stripchat) resolve master m3u8 kèm pkey của CDN Mouflon (xem khối
+        // [BinTV FIX 2026-08]); NEW LIVE (chaturbate) mở trang phòng lấy stream
+        // từ initialRoomDossier như cũ.
         if (jvhdIsLiveSource(source)) {
-            // [BinTV FIX 2026-08] LIVE (stripchat): luÃ´n resolve luá»“ng HLS há»£p lá»‡
-            // táº¡i thá»i Ä‘iá»ƒm click. Playlist nhÃºng trong trang danh sÃ¡ch khÃ´ng cÃ²n
-            // dÃ¹ng Ä‘Æ°á»£c (CDN chá»‰ tráº£ video quáº£ng cÃ¡o khi thiáº¿u pkey) nÃªn Ä‘Ã£ bá» háº³n
-            // phÆ°Æ¡ng Ã¡n dá»± phÃ²ng cÅ© dá»±a trÃªn playlist áº¥y.
+            // [BinTV FIX 2026-08] LIVE (stripchat): luôn resolve luồng HLS hợp lệ
+            // tại thời điểm click. Playlist nhúng trong trang danh sách không còn
+            // dùng được (CDN chỉ trả video quảng cáo khi thiếu pkey) nên đã bỏ hẳn
+            // phương án dự phòng cũ dựa trên playlist ấy.
             jvhdResolveInProgress = true;
-            jvhdLiveWarmSerial++;        // [BinTV LIVE-SPEED] resolve tháº­t -> warm-up ngáº§m dá»«ng ngay
+            jvhdLiveWarmSerial++;        // [BinTV LIVE-SPEED] resolve thật -> warm-up ngầm dừng ngay
             jvhdLiveWarmRunning = false;
             var liveToken = ++jvhdResolveToken;
-            showToast("Äang láº¥y livestream, website nguá»“n Ä‘Æ°á»£c xá»­ lÃ½ ngáº§mâ€¦");
+            showToast("Đang lấy livestream, website nguồn được xử lý ngầm…");
             resolveJvhdLiveStream(item, liveToken, function (error, playback) {
                 if (liveToken !== jvhdResolveToken || !jvhdResolveInProgress) return;
                 jvhdResolveInProgress = false;
                 jvhdResolveRequest = null;
                 if (error || !playback || !playback.main || !playback.main.url) {
-                    // [BinTV FIX 2026-08] KhÃ´ng phÃ¡t láº¡i playlist cÅ© tá»« trang danh sÃ¡ch:
-                    // sau khi Stripchat báº­t báº£o vá»‡ Mouflon, playlist khÃ´ng pkey chá»‰ tráº£
-                    // vá» video quáº£ng cÃ¡o (302 -> /cpa/v2/stream.m3u8) -> bÃ¡o lá»—i rÃµ rÃ ng.
-                    showToast("KhÃ´ng tÃ¬m tháº¥y livestream tá»« nguá»“n nÃ y");
+                    // [BinTV FIX 2026-08] Không phát lại playlist cũ từ trang danh sách:
+                    // sau khi Stripchat bật bảo vệ Mouflon, playlist không pkey chỉ trả
+                    // về video quảng cáo (302 -> /cpa/v2/stream.m3u8) -> báo lỗi rõ ràng.
+                    showToast("Không tìm thấy livestream từ nguồn này");
                     updateJvhdFocus();
                     return;
                 }
@@ -7835,16 +7835,16 @@
             return;
         }
         jvhdResolveInProgress = true;
-        jvhdLiveWarmSerial++;            // [BinTV LIVE-SPEED] resolve tháº­t -> warm-up ngáº§m dá»«ng ngay
+        jvhdLiveWarmSerial++;            // [BinTV LIVE-SPEED] resolve thật -> warm-up ngầm dừng ngay
         jvhdLiveWarmRunning = false;
         var token = ++jvhdResolveToken;
-        showToast("Äang láº¥y video, website nguá»“n Ä‘Æ°á»£c xá»­ lÃ½ ngáº§mâ€¦");
+        showToast("Đang lấy video, website nguồn được xử lý ngầm…");
         resolveJvhdPlayback(item, source, token, function (error, playback) {
             if (token !== jvhdResolveToken || !jvhdResolveInProgress) return;
             jvhdResolveInProgress = false;
             jvhdResolveRequest = null;
             if (error || !playback || !playback.main || !playback.main.url) {
-                showToast("KhÃ´ng tÃ¬m tháº¥y video tÆ°Æ¡ng thÃ­ch tá»« nguá»“n nÃ y");
+                showToast("Không tìm thấy video tương thích từ nguồn này");
                 updateJvhdFocus();
                 return;
             }
@@ -8084,7 +8084,7 @@
         try {
             hls.once(window.Hls.Events.LEVEL_SWITCHED, function () {
                 if (jvhdHls !== hls || !jvhdPlayerSession) return;
-                updateMoviePlayerStatus("Äang phÃ¡t");
+                updateMoviePlayerStatus("Đang phát");
             });
         } catch (onceError) {}
         return true;
@@ -8103,9 +8103,9 @@
         // [BinTV QUALITY 2026-08] Khong con hard-code 720/1080: cac option duoc
         // render dong theo chat luong that cua nguon (xem render...Options).
         selector.innerHTML =
-            '<div class="jvhd-quality-title">Cháº¥t lÆ°á»£ng video</div>' +
+            '<div class="jvhd-quality-title">Chất lượng video</div>' +
             '<div class="jvhd-quality-options"></div>' +
-            '<div id="bintv-jvhd-quality-help" class="jvhd-quality-help">â†‘ Chá»n cháº¥t lÆ°á»£ng</div>';
+            '<div id="bintv-jvhd-quality-help" class="jvhd-quality-help">↑ Chọn chất lượng</div>';
         player.appendChild(selector);
         renderJvhdQualitySelectorOptions();
         return selector;
@@ -8157,7 +8157,7 @@
             options[i].classList.toggle("focus", jvhdQualitySelectorOpen && i === jvhdQualitySelectorIndex);
         }
         var help = document.getElementById("bintv-jvhd-quality-help");
-        if (help) help.textContent = jvhdQualitySelectorOpen ? "â†/â†’: Chá»n Â· OK: XÃ¡c nháº­n Â· â†“/BACK: ÄÃ³ng" : "â†‘ Chá»n cháº¥t lÆ°á»£ng";
+        if (help) help.textContent = jvhdQualitySelectorOpen ? "←/→: Chọn · OK: Xác nhận · ↓/BACK: Đóng" : "↑ Chọn chất lượng";
     }
 
     function hideJvhdQualitySelector() {
@@ -8235,7 +8235,7 @@
             if (jvhdQualitySwitchCleanup === clearListeners) jvhdQualitySwitchCleanup = null;
             jvhdQualitySwitching = false;
             syncMoviePlaybackClock(Math.max(0, Number(resumeMilliseconds) || 0), true);
-            updateMoviePlayerStatus("Äang phÃ¡t");
+            updateMoviePlayerStatus("Đang phát");
         }
         function tryResume() {
             if (finished || serial !== jvhdQualitySwitchSerial) return;
@@ -8278,7 +8278,7 @@
             jvhdCurrentQuality = targetQuality;
             jvhdQualitySelectorOpen = false;
             updateJvhdQualitySelector();
-            updateMoviePlayerStatus("Äang chuyá»ƒn sang " + jvhdQualityStatusLabel(targetQuality) + "â€¦");
+            updateMoviePlayerStatus("Đang chuyển sang " + jvhdQualityStatusLabel(targetQuality) + "…");
             scheduleMovieSeekTimelineHide(4000);
             return;
         }
@@ -8302,7 +8302,7 @@
         jvhdPlaybackTransitioning = false;
         var title = (jvhdSelectedItem && jvhdSelectedItem.title) || "JVHD";
         startMoviePlayback(getJvhdPlayerUrl(targetUrl), title, { name: title, type: "movie", jvhd: true, sourceUrl: jvhdSelectedItem && jvhdSelectedItem.url });
-        updateMoviePlayerStatus("Äang chuyá»ƒn sang " + jvhdQualityStatusLabel(targetQuality) + "â€¦");
+        updateMoviePlayerStatus("Đang chuyển sang " + jvhdQualityStatusLabel(targetQuality) + "…");
         installJvhdQualityResume(document.getElementById("bintv-movie-html5-player"), resumeMilliseconds, serial);
     }
 
@@ -8312,9 +8312,9 @@
         // [BinTV QUALITY 2026-08] URL da la URL proxy (doc tu manifest da rewrite
         // boi MediaProxyServer) -> dung nguyen, khong bao proxy lan hai.
         if (/^http:\/\/127\.0\.0\.1:\d+\/jvhd-media\//i.test(original)) return original;
-        // [BinTV FIX 2026-08] LIVE (stripchat): giá»¯ nguyÃªn URL master+pkey. Proxy
-        // native cÃ³ thá»ƒ lÃ m máº¥t/sá»­a query pkey -> CDN tá»« chá»‘i vÃ  tráº£ vá» video
-        // quáº£ng cÃ¡o; CDN cháº¥p nháº­n CORS * nÃªn phÃ¡t trá»±c tiáº¿p lÃ  an toÃ n.
+        // [BinTV FIX 2026-08] LIVE (stripchat): giữ nguyên URL master+pkey. Proxy
+        // native có thể làm mất/sửa query pkey -> CDN từ chối và trả về video
+        // quảng cáo; CDN chấp nhận CORS * nên phát trực tiếp là an toàn.
         if (jvhdPlaybackUseDirectUrl) return original;
         try {
             if (window.AndroidBridge && typeof window.AndroidBridge.proxyMedia === "function") {
@@ -8330,11 +8330,11 @@
         if (!jvhdPlayerSession || jvhdPlaybackTransitioning) return;
         jvhdPlaybackIndex++;
         var entry = currentJvhdPlaybackEntry();
-        if (!entry) { closeJvhdPlayback(true, "ÄÃ£ phÃ¡t xong"); return; }
+        if (!entry) { closeJvhdPlayback(true, "Đã phát xong"); return; }
         jvhdPlaybackTransitioning = true;
         if (moviePlayerOpen) stopMoviePlayback(true);
         jvhdPlaybackTransitioning = false;
-        var title = entry.isAd ? "Quáº£ng cÃ¡o" : ((jvhdSelectedItem && jvhdSelectedItem.title) || "JVHD");
+        var title = entry.isAd ? "Quảng cáo" : ((jvhdSelectedItem && jvhdSelectedItem.title) || "JVHD");
         var playerUrl = getJvhdPlayerUrl(entry.url);
         startMoviePlayback(playerUrl, title, { name: title, type: "movie", jvhd: true, sourceUrl: jvhdSelectedItem && jvhdSelectedItem.url });
         // [BinTV QUALITY 2026-08] Video chinh: doc HLS master playlist that de
@@ -8343,7 +8343,7 @@
         if (!entry.isAd) refreshJvhdStreamQualitiesFromManifest(entry);
         if (entry.isAd) {
             var seconds = entry.maxDurationMs > 0 ? Math.max(1, Math.ceil(entry.maxDurationMs / 1000)) : 0;
-            updateMoviePlayerStatus(seconds ? ("Quáº£ng cÃ¡o Â· tá»± chuyá»ƒn video chÃ­nh sau " + seconds + " giÃ¢y") : "Quáº£ng cÃ¡o");
+            updateMoviePlayerStatus(seconds ? ("Quảng cáo · tự chuyển video chính sau " + seconds + " giây") : "Quảng cáo");
         }
     }
 
@@ -8364,8 +8364,8 @@
         if (!jvhdPlayerSession || jvhdPlaybackTransitioning) return;
         var entry = currentJvhdPlaybackEntry();
         if (entry && entry.isAd) { playNextJvhdQueueEntry(); return; }
-        // Livestream káº¿t thÃºc Ä‘á»™t ngá»™t (hoáº·c CDN chá»‰ tráº£ vá» pre-roll ngáº¯n):
-        // thá»­ phÃ¡t láº¡i 1 láº§n vá»›i master má»›i rá»“i má»›i Ä‘Ã³ng.
+        // Livestream kết thúc đột ngột (hoặc CDN chỉ trả về pre-roll ngắn):
+        // thử phát lại 1 lần với master mới rồi mới đóng.
         if (entry && entry.isLive && !entry.liveRetried) {
             entry.liveRetried = true;
             jvhdPlaybackTransitioning = true;
@@ -8377,7 +8377,7 @@
             }, 800);
             return;
         }
-        closeJvhdPlayback(true, "ÄÃ£ phÃ¡t xong");
+        closeJvhdPlayback(true, "Đã phát xong");
     }
 
     function playNextJvhdFallback() {
@@ -8390,7 +8390,7 @@
         if (moviePlayerOpen) stopMoviePlayback(true);
         jvhdPlaybackTransitioning = false;
         var title = (jvhdSelectedItem && jvhdSelectedItem.title) || "JVHD";
-        updateMoviePlayerStatus("Äang thá»­ nguá»“n phÃ¡t dá»± phÃ²ngâ€¦");
+        updateMoviePlayerStatus("Đang thử nguồn phát dự phòng…");
         startMoviePlayback(getJvhdPlayerUrl(entry.url), title, { name: title, type: "movie", jvhd: true, sourceUrl: jvhdSelectedItem && jvhdSelectedItem.url });
         return true;
     }
@@ -8399,12 +8399,12 @@
         if (!jvhdPlayerSession || jvhdPlaybackTransitioning) return;
         var entry = currentJvhdPlaybackEntry();
         if (entry && entry.isAd) {
-            showToast("Bá» qua quáº£ng cÃ¡o khÃ´ng phÃ¡t Ä‘Æ°á»£c");
+            showToast("Bỏ qua quảng cáo không phát được");
             playNextJvhdQueueEntry();
             return;
         }
         if (playNextJvhdFallback()) return;
-        closeJvhdPlayback(true, "KhÃ´ng thá»ƒ phÃ¡t video nÃ y trÃªn TV");
+        closeJvhdPlayback(true, "Không thể phát video này trên TV");
     }
 
     function restoreJvhdFocusAfterPlayer() {
@@ -8451,10 +8451,10 @@
             '<div class="jvhd-pin-backdrop"></div>' +
             '<div class="jvhd-pin-dialog" role="dialog" aria-modal="true" aria-labelledby="bintv-jvhd-pin-title">' +
                 '<div class="jvhd-pin-logo">JVHD</div>' +
-                '<div id="bintv-jvhd-pin-title" class="jvhd-pin-title">KhÃ³a tráº» em</div>' +
-                '<div class="jvhd-pin-description">Nháº­p mÃ£ PIN gá»“m 4 sá»‘ Ä‘á»ƒ tiáº¿p tá»¥c</div>' +
-                '<input id="bintv-jvhd-pin-input" class="jvhd-pin-input" type="password" inputmode="numeric" maxlength="4" readonly tabindex="-1" aria-label="MÃ£ PIN 4 sá»‘" placeholder="â€¢â€¢â€¢â€¢" />' +
-                '<div id="bintv-jvhd-pin-status" class="jvhd-pin-status">DÃ¹ng phÃ­m Ä‘iá»u hÆ°á»›ng vÃ  OK Ä‘á»ƒ nháº­p mÃ£ PIN</div>' +
+                '<div id="bintv-jvhd-pin-title" class="jvhd-pin-title">Khóa trẻ em</div>' +
+                '<div class="jvhd-pin-description">Nhập mã PIN gồm 4 số để tiếp tục</div>' +
+                '<input id="bintv-jvhd-pin-input" class="jvhd-pin-input" type="password" inputmode="numeric" maxlength="4" readonly tabindex="-1" aria-label="Mã PIN 4 số" placeholder="••••" />' +
+                '<div id="bintv-jvhd-pin-status" class="jvhd-pin-status">Dùng phím điều hướng và OK để nhập mã PIN</div>' +
                 '<div class="jvhd-pin-keypad">' +
                     '<button type="button" class="jvhd-pin-key" data-pin-value="1">1</button>' +
                     '<button type="button" class="jvhd-pin-key" data-pin-value="2">2</button>' +
@@ -8465,23 +8465,23 @@
                     '<button type="button" class="jvhd-pin-key" data-pin-value="7">7</button>' +
                     '<button type="button" class="jvhd-pin-key" data-pin-value="8">8</button>' +
                     '<button type="button" class="jvhd-pin-key" data-pin-value="9">9</button>' +
-                    '<button type="button" class="jvhd-pin-key jvhd-pin-delete" data-pin-action="delete" aria-label="XÃ³a sá»‘ cuá»‘i">âŒ«</button>' +
+                    '<button type="button" class="jvhd-pin-key jvhd-pin-delete" data-pin-action="delete" aria-label="Xóa số cuối">⌫</button>' +
                     '<button type="button" class="jvhd-pin-key" data-pin-value="0">0</button>' +
-                    '<button type="button" class="jvhd-pin-key jvhd-pin-cancel" data-pin-action="cancel">Há»§y</button>' +
+                    '<button type="button" class="jvhd-pin-key jvhd-pin-cancel" data-pin-action="cancel">Hủy</button>' +
                 '</div>' +
-                /* [JVHD-VIP2 2026-09] Panel lá»—i /config: giá»¯ nguyÃªn cá»•ng PIN vÃ 
-                   cho phÃ©p "Thá»­ láº¡i" thay vÃ¬ tá»± Ä‘Ã³ng á»©ng dá»¥ng khi mÃ¡y chá»§ chÆ°a
-                   sáºµn sÃ ng (Render free cold-start). DÃ¹ng style ná»™i tuyáº¿n Ä‘á»ƒ
-                   khÃ´ng pháº£i sá»­a style.css - file Ä‘Ã³ pháº£i giá»¯ nguyÃªn digest so
-                   vá»›i APK gá»‘c. */
+                /* [JVHD-VIP2 2026-09] Panel lỗi /config: giữ nguyên cổng PIN và
+                   cho phép "Thử lại" thay vì tự đóng ứng dụng khi máy chủ chưa
+                   sẵn sàng (Render free cold-start). Dùng style nội tuyến để
+                   không phải sửa style.css - file đó phải giữ nguyên digest so
+                   với APK gốc. */
                 '<div id="bintv-jvhd-pin-error" hidden style="margin-top:18px;text-align:center;">' +
                     '<div id="bintv-jvhd-pin-error-message" style="color:#ff9b9b;font-size:20px;line-height:1.45;margin-bottom:16px;white-space:pre-wrap;"></div>' +
                     '<div style="display:flex;gap:14px;justify-content:center;">' +
-                        '<button type="button" class="jvhd-pin-error-button" data-pin-error-action="retry" style="padding:12px 30px;font-size:20px;border-radius:10px;border:2px solid #2f6bff;background:#2f6bff;color:#ffffff;">Thá»­ láº¡i</button>' +
-                        '<button type="button" class="jvhd-pin-error-button" data-pin-error-action="cancel" style="padding:12px 30px;font-size:20px;border-radius:10px;border:2px solid #4a4a55;background:transparent;color:#cfcfd8;">Há»§y</button>' +
+                        '<button type="button" class="jvhd-pin-error-button" data-pin-error-action="retry" style="padding:12px 30px;font-size:20px;border-radius:10px;border:2px solid #2f6bff;background:#2f6bff;color:#ffffff;">Thử lại</button>' +
+                        '<button type="button" class="jvhd-pin-error-button" data-pin-error-action="cancel" style="padding:12px 30px;font-size:20px;border-radius:10px;border:2px solid #4a4a55;background:transparent;color:#cfcfd8;">Hủy</button>' +
                     '</div>' +
                 '</div>' +
-                '<div class="jvhd-pin-help">â†/â†’/â†‘/â†“: Chá»n Â· OK: Nháº­p Â· BACK: Há»§y</div>' +
+                '<div class="jvhd-pin-help">←/→/↑/↓: Chọn · OK: Nhập · BACK: Hủy</div>' +
             '</div>';
         document.body.appendChild(gate);
         var buttons = gate.querySelectorAll(".jvhd-pin-key");
@@ -8494,8 +8494,8 @@
                 activateJvhdPinControl(this);
             });
         }
-        // [JVHD-VIP2 2026-09] NÃºt cá»§a panel lá»—i dÃ¹ng class riÃªng Ä‘á»ƒ khÃ´ng lá»t vÃ o
-        // lÆ°á»›i phÃ­m sá»‘ 3 cá»™t á»Ÿ trÃªn (handleJvhdPinKey Ä‘áº¿m ".jvhd-pin-key").
+        // [JVHD-VIP2 2026-09] Nút của panel lỗi dùng class riêng để không lọt vào
+        // lưới phím số 3 cột ở trên (handleJvhdPinKey đếm ".jvhd-pin-key").
         var errorButtons = gate.querySelectorAll(".jvhd-pin-error-button");
         for (var j = 0; j < errorButtons.length; j++) {
             errorButtons[j].addEventListener("click", function (event) {
@@ -8514,8 +8514,8 @@
         var input = document.getElementById("bintv-jvhd-pin-input");
         if (input) input.value = jvhdPinValue;
         var status = document.getElementById("bintv-jvhd-pin-status");
-        // [JVHD-VIP2 2026-09] Khi panel lá»—i Ä‘ang má»Ÿ: áº©n bÃ n phÃ­m sá»‘ vÃ  khÃ´ng ghi
-        // Ä‘Ã¨ dÃ²ng thÃ´ng bÃ¡o lá»—i.
+        // [JVHD-VIP2 2026-09] Khi panel lỗi đang mở: ẩn bàn phím số và không ghi
+        // đè dòng thông báo lỗi.
         var keypad = gate.querySelector(".jvhd-pin-keypad");
         var errorPanel = document.getElementById("bintv-jvhd-pin-error");
         if (errorPanel) {
@@ -8524,7 +8524,7 @@
         }
         if (keypad) keypad.style.display = jvhdPinErrorOpen ? "none" : "";
         if (status && !jvhdPinErrorOpen) {
-            status.textContent = jvhdPinAuthorized ? "Äang má»Ÿ JVHDâ€¦" : "DÃ¹ng phÃ­m Ä‘iá»u hÆ°á»›ng vÃ  OK Ä‘á»ƒ nháº­p mÃ£ PIN";
+            status.textContent = jvhdPinAuthorized ? "Đang mở JVHD…" : "Dùng phím điều hướng và OK để nhập mã PIN";
         }
         var buttons = gate.querySelectorAll(".jvhd-pin-key");
         if (jvhdPinFocusIndex < 0) jvhdPinFocusIndex = 0;
@@ -8535,8 +8535,8 @@
         if (jvhdPinOpen && jvhdPinErrorOpen) updateJvhdPinErrorFocus();
     }
 
-    // [JVHD-VIP2 2026-09] Panel lá»—i /config. á»¨ng dá»¥ng KHÃ”NG tá»± Ä‘Ã³ng: nÃ³ giá»¯ cá»•ng
-    // PIN trÃªn mÃ n hÃ¬nh, bÃ¡o lá»—i vÃ  chá» ngÆ°á»i dÃ¹ng báº¥m "Thá»­ láº¡i".
+    // [JVHD-VIP2 2026-09] Panel lỗi /config. Ứng dụng KHÔNG tự đóng: nó giữ cổng
+    // PIN trên màn hình, báo lỗi và chờ người dùng bấm "Thử lại".
     function jvhdPinErrorButtons() {
         var gate = document.getElementById("bintv-jvhd-pin-gate");
         if (!gate) return [];
@@ -8563,10 +8563,10 @@
         var box = document.getElementById("bintv-jvhd-pin-error-message");
         if (box) {
             var detail = String((error && error.message) || "");
-            var headline = (detail === "KhÃ´ng cÃ³ nguá»“n JVHD")
-                ? "MÃ¡y chá»§ khÃ´ng tráº£ vá» nguá»“n JVHD nÃ o."
-                : getMovieRequestErrorMessage("KhÃ´ng táº£i Ä‘Æ°á»£c cáº¥u hÃ¬nh JVHD", error);
-            box.textContent = headline + "\nMÃ¡y chá»§ cÃ³ thá»ƒ Ä‘ang khá»Ÿi Ä‘á»™ng. Báº¥m \"Thá»­ láº¡i\" Ä‘á»ƒ thá»­ tiáº¿p.";
+            var headline = (detail === "Không có nguồn JVHD")
+                ? "Máy chủ không trả về nguồn JVHD nào."
+                : getMovieRequestErrorMessage("Không tải được cấu hình JVHD", error);
+            box.textContent = headline + "\nMáy chủ có thể đang khởi động. Bấm \"Thử lại\" để thử tiếp.";
         }
         updateJvhdPinGate();
     }
@@ -8574,9 +8574,9 @@
     function hideJvhdPinConfigError() {
         jvhdPinErrorOpen = false;
         jvhdPinErrorFocus = 0;
-        // Cáº­p nháº­t luÃ´n thuá»™c tÃ­nh `hidden` á»Ÿ Ä‘Ã¢y (khÃ´ng chá» updateJvhdPinGate):
-        // cancelJvhdPinGate() Ä‘Ã³ng cá»•ng PIN mÃ  khÃ´ng gá»i updateJvhdPinGate(),
-        // náº¿u khÃ´ng panel sáº½ cÃ²n náº±m láº¡i tráº¡ng thÃ¡i chÆ°a áº©n trong DOM.
+        // Cập nhật luôn thuộc tính `hidden` ở đây (không chờ updateJvhdPinGate):
+        // cancelJvhdPinGate() đóng cổng PIN mà không gọi updateJvhdPinGate(),
+        // nếu không panel sẽ còn nằm lại trạng thái chưa ẩn trong DOM.
         var panel = document.getElementById("bintv-jvhd-pin-error");
         if (panel) panel.setAttribute("hidden", "");
     }
@@ -8588,7 +8588,7 @@
     }
 
     function retryJvhdConfigLoad() {
-        // Gá»i láº¡i /config mÃ  KHÃ”NG báº¯t ngÆ°á»i dÃ¹ng nháº­p láº¡i mÃ£ PIN.
+        // Gọi lại /config mà KHÔNG bắt người dùng nhập lại mã PIN.
         hideJvhdPinConfigError();
         jvhdPinConfigError = null;
         jvhdPinConfigPending = false;
@@ -8612,7 +8612,7 @@
         jvhdPinConfigPending = false;
         jvhdPinSources = [];
         jvhdPinConfigError = null;
-        hideJvhdPinConfigError(); // [JVHD-VIP2 2026-09] Ä‘Ã³ng luÃ´n panel lá»—i /config
+        hideJvhdPinConfigError(); // [JVHD-VIP2 2026-09] đóng luôn panel lỗi /config
         jvhdPinValue = "";
         jvhdLaunchInProgress = false;
         closeJvhdPinGateView();
@@ -8637,17 +8637,17 @@
                 }
                 jvhdPinSources = extractJvhdSources(data);
                 jvhdPinConfigPending = false;
-                if (!jvhdPinSources.length) jvhdPinConfigError = new Error("KhÃ´ng cÃ³ nguá»“n JVHD");
+                if (!jvhdPinSources.length) jvhdPinConfigError = new Error("Không có nguồn JVHD");
                 finishJvhdPinAuthorization();
             });
             return;
         }
         if (jvhdPinConfigPending) return;
         if (jvhdPinConfigError || !jvhdPinSources.length) {
-            // [JVHD-VIP2 2026-09] KhÃ´ng Ä‘Ã³ng cá»•ng PIN, khÃ´ng thoÃ¡t á»©ng dá»¥ng:
-            // giá»¯ giao diá»‡n lá»—i trÃªn mÃ n hÃ¬nh vÃ  chá» ngÆ°á»i dÃ¹ng báº¥m "Thá»­ láº¡i".
-            // (TrÆ°á»›c Ä‘Ã¢y nhÃ¡nh nÃ y gá»i cancelJvhdPinGate + showToast, khiáº¿n mÃ n
-            // hÃ¬nh trá»‘ng trÆ¡n vÃ  ngÆ°á»i dÃ¹ng tÆ°á»Ÿng á»©ng dá»¥ng tá»± thoÃ¡t.)
+            // [JVHD-VIP2 2026-09] Không đóng cổng PIN, không thoát ứng dụng:
+            // giữ giao diện lỗi trên màn hình và chờ người dùng bấm "Thử lại".
+            // (Trước đây nhánh này gọi cancelJvhdPinGate + showToast, khiến màn
+            // hình trống trơn và người dùng tưởng ứng dụng tự thoát.)
             jvhdPinAuthorized = false;
             showJvhdPinConfigError(jvhdPinConfigError);
             return;
@@ -8668,9 +8668,9 @@
         if (!jvhdPinOpen || jvhdPinAuthorized || jvhdPinValue.length !== 4) return;
         if (jvhdPinValue !== JVHD_DEFAULT_PIN) {
             cancelJvhdPinGate(false);
-            showToast("MÃ£ PIN khÃ´ng Ä‘Ãºng");
-            // [JVHD-VIP2 2026-09] Báº£n Ä‘á»™c láº­p: sai PIN váº«n á»Ÿ láº¡i
-            // cá»•ng PIN (khÃ´ng cÃ³ launcher Ä‘á»ƒ quay vá») -> má»Ÿ láº¡i sau cÃ¢u thÃ´ng bÃ¡o.
+            showToast("Mã PIN không đúng");
+            // [JVHD-VIP2 2026-09] Bản độc lập: sai PIN vẫn ở lại
+            // cổng PIN (không có launcher để quay về) -> mở lại sau câu thông báo.
             if (JVHD_STANDALONE) setTimeout(launchBuiltinJvhd, 400);
             return;
         }
@@ -8713,8 +8713,8 @@
 
     function handleJvhdPinKey(left, right, up, down, ok, event) {
         if (!jvhdPinOpen) return false;
-        // [JVHD-VIP2 2026-09] Khi panel lá»—i Ä‘ang má»Ÿ, Ä‘iá»u hÆ°á»›ng chá»‰ gá»“m 2 nÃºt
-        // "Thá»­ láº¡i" / "Há»§y"; phÃ­m sá»‘ bá»‹ bá» qua Ä‘á»ƒ khÃ´ng Ä‘á»•i tráº¡ng thÃ¡i PIN.
+        // [JVHD-VIP2 2026-09] Khi panel lỗi đang mở, điều hướng chỉ gồm 2 nút
+        // "Thử lại" / "Hủy"; phím số bị bỏ qua để không đổi trạng thái PIN.
         if (jvhdPinErrorOpen) {
             var errorButtons = jvhdPinErrorButtons();
             var count = errorButtons.length || 1;
@@ -8763,7 +8763,7 @@
         jvhdPinConfigPending = false;
         jvhdPinSources = [];
         jvhdPinConfigError = null;
-        hideJvhdPinConfigError(); // [JVHD-VIP2 2026-09] má»Ÿ cá»•ng PIN luÃ´n á»Ÿ tráº¡ng thÃ¡i sáº¡ch
+        hideJvhdPinConfigError(); // [JVHD-VIP2 2026-09] mở cổng PIN luôn ở trạng thái sạch
         var gate = ensureJvhdPinGate();
         gate.classList.add("show");
         updateJvhdPinGate();
@@ -8793,7 +8793,7 @@
         try { store.removeItem(key); } catch (e) {}
     }
     // [BinTV USER-AUTH DEV-BIND 2026-08] "Ghi nho thiet bi": chi luu HASH username
-    // (gia tri khong phai bi mat â€” moi quyen truy cap van phai do server chap
+    // (gia tri khong phai bi mat — moi quyen truy cap van phai do server chap
     // nhan chu ky Keystore). Khong co boolean/flag local nao co the bypass.
     function jvhdUserReadHash() {
         var store = jvhdUserLs();
@@ -8827,7 +8827,7 @@
             // `name` is already trimmed + lowercased by the caller; jvhdSalt is
             // loaded from Salt.txt. The opaque native hash (c0) is intentionally
             // NOT used here: it never applied the SALT, which is why every valid
-            // username was rejected with "TÃªn ngÆ°á»i dÃ¹ng khÃ´ng Ä‘Ãºng". Fail-closed
+            // username was rejected with "Tên người dùng không đúng". Fail-closed
             // if the salt has not loaded yet.
             if (!jvhdSalt) return null;
             var digest = jvhdSha256Hex(String(name) + String(jvhdSalt));
@@ -8844,14 +8844,14 @@
             '<div class="jvhd-user-backdrop"></div>' +
             '<div class="jvhd-user-dialog" role="dialog" aria-modal="true" aria-labelledby="bintv-jvhd-user-title">' +
                 '<div class="jvhd-user-logo">JVHD</div>' +
-                '<div id="bintv-jvhd-user-title" class="jvhd-user-title">XÃ¡c thá»±c ngÆ°á»i dÃ¹ng</div>' +
-                '<div class="jvhd-user-description">Nháº­p tÃªn ngÆ°á»i dÃ¹ng Ä‘á»ƒ tiáº¿p tá»¥c vÃ o JVHD</div>' +
-                '<input id="bintv-jvhd-user-input" class="jvhd-user-input" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="TÃªn ngÆ°á»i dÃ¹ng" aria-label="TÃªn ngÆ°á»i dÃ¹ng" />' +
-                '<div id="bintv-jvhd-user-status" class="jvhd-user-status">Nháº­p tÃªn ngÆ°á»i dÃ¹ng rá»“i chá»n XÃ¡c nháº­n</div>' +
+                '<div id="bintv-jvhd-user-title" class="jvhd-user-title">Xác thực người dùng</div>' +
+                '<div class="jvhd-user-description">Nhập tên người dùng để tiếp tục vào JVHD</div>' +
+                '<input id="bintv-jvhd-user-input" class="jvhd-user-input" type="text" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tên người dùng" aria-label="Tên người dùng" />' +
+                '<div id="bintv-jvhd-user-status" class="jvhd-user-status">Nhập tên người dùng rồi chọn Xác nhận</div>' +
                 '<div class="jvhd-user-actions">' +
-                    '<button type="button" id="bintv-jvhd-user-confirm" class="jvhd-user-confirm">XÃ¡c nháº­n</button>' +
+                    '<button type="button" id="bintv-jvhd-user-confirm" class="jvhd-user-confirm">Xác nhận</button>' +
                 '</div>' +
-                '<div class="jvhd-user-help">OK: XÃ¡c nháº­n Â· DÃ¹ng bÃ n phÃ­m hoáº·c remote Ä‘á»ƒ nháº­p tÃªn</div>' +
+                '<div class="jvhd-user-help">OK: Xác nhận · Dùng bàn phím hoặc remote để nhập tên</div>' +
             '</div>';
         document.body.appendChild(gate);
         var confirmButton = gate.querySelector("#bintv-jvhd-user-confirm");
@@ -8878,10 +8878,10 @@
         var help = gate.querySelector(".jvhd-user-help");
         gate.classList.toggle("locked", locked);
         if (locked) {
-            if (status) status.textContent = "Nháº­p sai " + JVHD_USER_FAIL_LIMIT + " láº§n liÃªn tiáº¿p. Thá»­ láº¡i sau " + jvhdUserLockFormat(jvhdUserLockRemaining());
-            if (help) help.textContent = "MÃ n hÃ¬nh sáº½ má»Ÿ láº¡i khi háº¿t thá»i gian khÃ³a";
+            if (status) status.textContent = "Nhập sai " + JVHD_USER_FAIL_LIMIT + " lần liên tiếp. Thử lại sau " + jvhdUserLockFormat(jvhdUserLockRemaining());
+            if (help) help.textContent = "Màn hình sẽ mở lại khi hết thời gian khóa";
         } else if (help) {
-            help.textContent = "OK: XÃ¡c nháº­n Â· DÃ¹ng bÃ n phÃ­m hoáº·c remote Ä‘á»ƒ nháº­p tÃªn";
+            help.textContent = "OK: Xác nhận · Dùng bàn phím hoặc remote để nhập tên";
         }
     }
     function startJvhdUserCountdown() {
@@ -8896,7 +8896,7 @@
                 jvhdUserRemove("jvhdUserLockUntil");
                 updateJvhdUserGate();
                 var unlockStatus = document.getElementById("bintv-jvhd-user-status");
-                if (unlockStatus) unlockStatus.textContent = "ÄÃ£ háº¿t thá»i gian khÃ³a, vui lÃ²ng thá»­ láº¡i";
+                if (unlockStatus) unlockStatus.textContent = "Đã hết thời gian khóa, vui lòng thử lại";
                 var input = document.getElementById("bintv-jvhd-user-input");
                 if (input && jvhdUserGateOpen) try { input.focus(); } catch (focusError) {}
                 return;
@@ -8927,7 +8927,7 @@
         }
         jvhdUserChecking = true;
         var pinStatus = document.getElementById("bintv-jvhd-pin-status");
-        if (pinStatus) pinStatus.textContent = "Äang xÃ¡c thá»±c thiáº¿t bá»‹â€¦";
+        if (pinStatus) pinStatus.textContent = "Đang xác thực thiết bị…";
         var alive = function () { return jvhdPinOpen && jvhdPinAuthorized && !jvhdUserGateOpen; };
         function fallback() {
             jvhdUserChecking = false;
@@ -8963,7 +8963,7 @@
     function openJvhdUserGate() {
         jvhdUserGateOpen = true;
         jvhdUserChecking = false;
-        // [JVHD-AUTH-FIX] Äáº£m báº£o SALT Ä‘Ã£ sáºµn sÃ ng trÆ°á»›c khi ngÆ°á»i dÃ¹ng gá»­i.
+        // [JVHD-AUTH-FIX] Đảm bảo SALT đã sẵn sàng trước khi người dùng gửi.
         if (!jvhdSalt) fetchJvhdSalt(function () {});
         var gate = ensureJvhdUserGate();
         gate.classList.add("show");
@@ -9048,7 +9048,7 @@
             startJvhdUserCountdown();
         } else {
             jvhdUserWriteNum("jvhdUserFails", fails);
-            if (failStatus) failStatus.textContent = message + " (cÃ²n " + (JVHD_USER_FAIL_LIMIT - fails) + " láº§n)";
+            if (failStatus) failStatus.textContent = message + " (còn " + (JVHD_USER_FAIL_LIMIT - fails) + " lần)";
         }
     }
     function jvhdUserAuthSoftError(message) {
@@ -9064,13 +9064,13 @@
         jvhdUserAuthFinishChecking();
         if (!jvhdUserGateOpen) return;
         var netStatus = document.getElementById("bintv-jvhd-user-status");
-        if (netStatus) netStatus.textContent = "KhÃ´ng káº¿t ná»‘i Ä‘Æ°á»£c mÃ¡y chá»§ xÃ¡c thá»±c, thá»­ láº¡i";
+        if (netStatus) netStatus.textContent = "Không kết nối được máy chủ xác thực, thử lại";
     }
     function jvhdUserAuthHardError() {
         jvhdUserAuthFinishChecking();
         if (!jvhdUserGateOpen) return;
         var hardStatus = document.getElementById("bintv-jvhd-user-status");
-        if (hardStatus) hardStatus.textContent = "Thiáº¿t bá»‹ khÃ´ng há»— trá»£ xÃ¡c thá»±c, khÃ´ng thá»ƒ tiáº¿p tá»¥c";
+        if (hardStatus) hardStatus.textContent = "Thiết bị không hỗ trợ xác thực, không thể tiếp tục";
     }
 
     function submitJvhdUserGate() {
@@ -9080,19 +9080,19 @@
         var status = document.getElementById("bintv-jvhd-user-status");
         var name = input ? String(input.value || "").trim().toLowerCase() : "";
         if (!name) {
-            if (status) status.textContent = "Vui lÃ²ng nháº­p tÃªn ngÆ°á»i dÃ¹ng";
+            if (status) status.textContent = "Vui lòng nhập tên người dùng";
             return;
         }
         var digest = jvhdUserNativeHash(name);
         if (!digest) {
             if (!jvhdSalt) {
-                // [JVHD-AUTH-FIX] SALT chÆ°a táº£i xong -> yÃªu cáº§u táº£i láº¡i vÃ  báº£o
-                // ngÆ°á»i dÃ¹ng thá»­ láº¡i (khÃ´ng pháº£i lá»—i thiáº¿t bá»‹/thiáº¿u native).
+                // [JVHD-AUTH-FIX] SALT chưa tải xong -> yêu cầu tải lại và bảo
+                // người dùng thử lại (không phải lỗi thiết bị/thiếu native).
                 fetchJvhdSalt(function () {});
-                if (status) status.textContent = "Äang táº£i cáº¥u hÃ¬nh xÃ¡c thá»±c, vui lÃ²ng thá»­ láº¡i";
+                if (status) status.textContent = "Đang tải cấu hình xác thực, vui lòng thử lại";
             } else {
-                // Fail-closed: khÃ´ng tÃ­nh Ä‘Æ°á»£c hash -> khÃ´ng cho qua.
-                if (status) status.textContent = "Thiáº¿t bá»‹ khÃ´ng há»— trá»£ xÃ¡c thá»±c, khÃ´ng thá»ƒ tiáº¿p tá»¥c";
+                // Fail-closed: không tính được hash -> không cho qua.
+                if (status) status.textContent = "Thiết bị không hỗ trợ xác thực, không thể tiếp tục";
             }
             return;
         }
@@ -9100,13 +9100,13 @@
         try { bridge = window.AndroidBridge || null; } catch (bridgeError) { bridge = null; }
         if (!bridge || typeof bridge.d0 !== "function" || typeof bridge.e0 !== "function") {
             // Fail-closed: thieu device-key bridge (lib/Keystore) -> khong the xac thuc.
-            if (status) status.textContent = "Thiáº¿t bá»‹ khÃ´ng há»— trá»£ xÃ¡c thá»±c, khÃ´ng thá»ƒ tiáº¿p tá»¥c";
+            if (status) status.textContent = "Thiết bị không hỗ trợ xác thực, không thể tiếp tục";
             return;
         }
         jvhdUserChecking = true;
         var gate = document.getElementById("bintv-jvhd-user-gate");
         if (gate) gate.classList.add("busy");
-        if (status) status.textContent = "Äang kiá»ƒm traâ€¦";
+        if (status) status.textContent = "Đang kiểm tra…";
         jvhdUserAuthRequest("/auth/start", { h: digest }, function (r) {
             if (!jvhdUserGateOpen) return;
             if (r && r.status === "bind") {
@@ -9117,8 +9117,8 @@
                 jvhdUserAuthRequest("/auth/bind", { h: digest, k: devicePub, nonce: r.nonce, sig: bindSig }, function (b) {
                     if (!jvhdUserGateOpen) return;
                     if (b && b.status === "ok") { jvhdUserAuthSuccess(digest); return; }
-                    if (b && b.status === "denied") { jvhdUserAuthFail("TÃ i khoáº£n Ä‘Ã£ Ä‘Æ°á»£c gáº¯n vá»›i thiáº¿t bá»‹ khÃ¡c"); return; }
-                    jvhdUserAuthSoftError("PhiÃªn xÃ¡c thá»±c háº¿t háº¡n, vui lÃ²ng thá»­ láº¡i");
+                    if (b && b.status === "denied") { jvhdUserAuthFail("Tài khoản đã được gắn với thiết bị khác"); return; }
+                    jvhdUserAuthSoftError("Phiên xác thực hết hạn, vui lòng thử lại");
                 }, jvhdUserAuthNetworkError);
             } else if (r && r.status === "challenge") {
                 // Da bind: chung minh dung device da dang ky bang chu ky (private
@@ -9128,13 +9128,13 @@
                 jvhdUserAuthRequest("/auth/verify", { h: digest, sig: sig }, function (v) {
                     if (!jvhdUserGateOpen) return;
                     if (v && v.status === "ok") { jvhdUserAuthSuccess(digest); return; }
-                    if (v && v.status === "denied") { jvhdUserAuthFail("Thiáº¿t bá»‹ khÃ´ng khá»›p thiáº¿t bá»‹ Ä‘Ã£ Ä‘Äƒng kÃ½"); return; }
-                    jvhdUserAuthSoftError("PhiÃªn xÃ¡c thá»±c háº¿t háº¡n, vui lÃ²ng thá»­ láº¡i");
+                    if (v && v.status === "denied") { jvhdUserAuthFail("Thiết bị không khớp thiết bị đã đăng ký"); return; }
+                    jvhdUserAuthSoftError("Phiên xác thực hết hạn, vui lòng thử lại");
                 }, jvhdUserAuthNetworkError);
             } else {
                 // unknown = username khong trong danh sach (hoac server khong xac
                 // minh duoc) -> DENY + tang bo dem sai.
-                jvhdUserAuthFail("TÃªn ngÆ°á»i dÃ¹ng khÃ´ng Ä‘Ãºng");
+                jvhdUserAuthFail("Tên người dùng không đúng");
             }
         }, jvhdUserAuthNetworkError);
     }
@@ -9160,7 +9160,7 @@
 
     function openJvhdScreen(sources) {
         jvhdSources = sources || [];
-        if (!jvhdSources.length) { showToast("KhÃ´ng cÃ³ nguá»“n JVHD"); return; }
+        if (!jvhdSources.length) { showToast("Không có nguồn JVHD"); return; }
         jvhdActiveSource = 0;
         jvhdGridIndex = 0;
         jvhdFocusArea = "sidebar";
@@ -9177,7 +9177,7 @@
     function closeJvhdScreen() {
         if (jvhdPinOpen) cancelJvhdPinGate(false);
         stopJvhdLivePosterRefresh(); // [BinTV LIVE-PREVIEW 2026-08]
-        jvhdLiveWarmSerial++;        // [BinTV LIVE-SPEED] há»§y warm-up ngáº§m khi Ä‘Ã³ng mÃ n hÃ¬nh
+        jvhdLiveWarmSerial++;        // [BinTV LIVE-SPEED] hủy warm-up ngầm khi đóng màn hình
         try { if (document.body) document.body.classList.remove("bintv-jvhd-mode"); } catch (jvhdModeError) {}
         if (!jvhdScreenOpen && !document.getElementById("bintv-jvhd-screen")) return;
         cancelJvhdResolution(false);
@@ -9194,7 +9194,7 @@
         openJvhdPinGate();
     }
 
-    // Äiá»u hÆ°á»›ng remote riÃªng cho JVHD. Header chá»‰ lÃ  logo nÃªn khÃ´ng nháº­n focus.
+    // Điều hướng remote riêng cho JVHD. Header chỉ là logo nên không nhận focus.
     function handleJvhdScreenKey(left, right, up, down, ok) {
         if (!jvhdScreenOpen) return false;
         if (jvhdResolveInProgress) return true;
@@ -9235,9 +9235,9 @@
         var openedFromCache = false;
         if (cachedBootstrap) {
             openedFromCache = true;
-            showToast("Äang má»Ÿ Phim tá»« Cacheâ€¦");
+            showToast("Đang mở Phim từ Cache…");
             openMovieBrowser(cachedBootstrap.manifestUrl, cachedBootstrap.manifest);
-        } else showToast("Äang táº£i cáº¥u hÃ¬nh Phimâ€¦");
+        } else showToast("Đang tải cấu hình Phim…");
 
         fetchMovieBootstrapShared(function (payload) {
             if (openedFromCache) {
@@ -9252,13 +9252,13 @@
             openMovieBrowser(payload.manifestUrl, payload.manifest);
         }, function (error) {
             if (openedFromCache) {
-                if (movieBrowserOpen) showToast("KhÃ´ng thá»ƒ cáº­p nháº­t nguá»“n, Ä‘ang dÃ¹ng Cache");
+                if (movieBrowserOpen) showToast("Không thể cập nhật nguồn, đang dùng Cache");
                 return;
             }
             movieLaunchInProgress = false;
             var directMessage = String((error && error.message) || "");
             if (directMessage.indexOf("target_url") !== -1 || directMessage.indexOf("Manifest Phim") !== -1) showToast(directMessage);
-            else showToast(getMovieRequestErrorMessage("KhÃ´ng thá»ƒ táº£i cáº¥u hÃ¬nh Phim", error));
+            else showToast(getMovieRequestErrorMessage("Không thể tải cấu hình Phim", error));
         });
     }
 
@@ -9310,7 +9310,7 @@
     window.addEventListener("keydown", function (e) {
         if (isMovieSearchKeyboardEditing()) return;
         // [BinTV USER-AUTH DEV-BIND 2026-08] Man Username: cac phim bien tap tren o
-        // input phai duoc xu ly TRUOC nhanh Back/Exit cua app â€” truoc day Backspace
+        // input phai duoc xu ly TRUOC nhanh Back/Exit cua app — truoc day Backspace
         // (keyCode 8) bi isRemoteBackEvent nuot nen khong xoa duoc ky tu.
         if (jvhdUserGateOpen && !jvhdUserChecking && jvhdUserLockRemaining() <= 0) {
             var userEditInput = document.getElementById("bintv-jvhd-user-input");
@@ -9410,13 +9410,13 @@
 
         if (isMovingApp) {
             if (left && index > 0) {
-                if (isBuiltinMovieApp(apps[index]) || isBuiltinMovieApp(apps[index - 1])) { showToast("Phim luÃ´n náº±m Ä‘áº§u danh sÃ¡ch Favorite"); e.preventDefault(); return; }
+                if (isBuiltinMovieApp(apps[index]) || isBuiltinMovieApp(apps[index - 1])) { showToast("Phim luôn nằm đầu danh sách Favorite"); e.preventDefault(); return; }
                 var tApp = apps[index]; apps[index] = apps[index-1]; apps[index-1] = tApp;
                 var tBtn = buttons[index]; buttons[index] = buttons[index-1]; buttons[index-1] = tBtn;
                 appsContainer.insertBefore(buttons[index-1], buttons[index]); index--; focusApp(); e.preventDefault(); return;
             }
             if (right && index < apps.length - 1) {
-                if (isBuiltinMovieApp(apps[index]) || isBuiltinMovieApp(apps[index + 1])) { showToast("Phim luÃ´n náº±m Ä‘áº§u danh sÃ¡ch Favorite"); e.preventDefault(); return; }
+                if (isBuiltinMovieApp(apps[index]) || isBuiltinMovieApp(apps[index + 1])) { showToast("Phim luôn nằm đầu danh sách Favorite"); e.preventDefault(); return; }
                 var trApp = apps[index]; apps[index] = apps[index+1]; apps[index+1] = trApp;
                 var trBtn = buttons[index]; buttons[index] = buttons[index+1]; buttons[index+1] = trBtn;
                 appsContainer.insertBefore(buttons[index+1], buttons[index].nextSibling); index++; focusApp(); e.preventDefault(); return;
@@ -9457,7 +9457,7 @@
         var now = new Date();
         var dElement = document.getElementById("date"), cElement = document.getElementById("clock");
         if(dElement && cElement) {
-            dElement.textContent = ["Chá»§ nháº­t", "Thá»© 2", "Thá»© 3", "Thá»© 4", "Thá»© 5", "Thá»© 6", "Thá»© 7"][now.getDay()] + ", " +
+            dElement.textContent = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"][now.getDay()] + ", " +
                 (now.getDate()<10?"0":"")+now.getDate() + "/" + (now.getMonth()+1<10?"0":"")+(now.getMonth() + 1) + "/" + now.getFullYear();
             cElement.textContent = (now.getHours()<10?"0":"")+now.getHours() + ":" + (now.getMinutes()<10?"0":"")+now.getMinutes();
         }
@@ -9465,13 +9465,13 @@
 
     function init() {
         registerRemoteExitKey();
-        // [JVHD-AUTH-FIX] Táº£i SALT sá»›m (cáº§n cho bÄƒm username khi xÃ¡c thá»±c).
+        // [JVHD-AUTH-FIX] Tải SALT sớm (cần cho băm username khi xác thực).
         fetchJvhdSalt(function () {});
-        // [JVHD-VIP2 2026-09] Báº£n JVHD Ä‘á»™c láº­p: khá»Ÿi Ä‘á»™ng tháº³ng vÃ o
-        // cá»•ng PIN, KHÃ”NG táº¡o wallpaper/Ä‘á»“ng há»“/thá»i tiáº¿t/danh sÃ¡ch app cá»§a
-        // BinTV (khÃ´ng request máº¡ng nÃ o cho thá»i tiáº¿t, khÃ´ng timer ná»n) ->
-        // á»©ng dá»¥ng nháº¹ vÃ  mÆ°á»£t hÆ¡n. Báº£n BinTV gá»‘c khÃ´ng set flag -> giá»¯ nguyÃªn
-        // toÃ n bá»™ quÃ¡ trÃ¬nh khá»Ÿi Ä‘á»™ng nhÆ° cÅ©.
+        // [JVHD-VIP2 2026-09] Bản JVHD độc lập: khởi động thẳng vào
+        // cổng PIN, KHÔNG tạo wallpaper/đồng hồ/thời tiết/danh sách app của
+        // BinTV (không request mạng nào cho thời tiết, không timer nền) ->
+        // ứng dụng nhẹ và mượt hơn. Bản BinTV gốc không set flag -> giữ nguyên
+        // toàn bộ quá trình khởi động như cũ.
         if (JVHD_STANDALONE) { setTimeout(launchBuiltinJvhd, 0); return; }
         initBackgroundLayers(); startWallpaperRotation();
         ensureWeatherElement();
@@ -9480,10 +9480,10 @@
         loadInstalledApps(function () { createApps(); focusApp(); scheduleMovieBackgroundPrefetch(); });
     }
 
-    // [JVHD-VIP2 2026-09] Bá»c init() Ä‘á»ƒ (a) báº­t cá» __JVHD_READY__ khi khá»Ÿi
-    // Ä‘á»™ng Ä‘Ã£ xong - window.onerror trong index.html dá»±a vÃ o cá» nÃ y Ä‘á»ƒ khÃ´ng biáº¿n
-    // má»™t lá»—i váº·t sau khá»Ÿi Ä‘á»™ng thÃ nh mÃ n hÃ¬nh bÃ¡o lá»—i - vÃ  (b) nÃ©m láº¡i lá»—i khá»Ÿi
-    // Ä‘á»™ng cho handler Ä‘Ã³ hiá»ƒn thá»‹ thay vÃ¬ Ä‘á»ƒ láº¡i má»™t mÃ n hÃ¬nh Ä‘en.
+    // [JVHD-VIP2 2026-09] Bọc init() để (a) bật cờ __JVHD_READY__ khi khởi
+    // động đã xong - window.onerror trong index.html dựa vào cờ này để không biến
+    // một lỗi vặt sau khởi động thành màn hình báo lỗi - và (b) ném lại lỗi khởi
+    // động cho handler đó hiển thị thay vì để lại một màn hình đen.
     window.addEventListener("DOMContentLoaded", function () {
         try {
             init();

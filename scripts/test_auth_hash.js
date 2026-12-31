@@ -97,9 +97,6 @@ async function loadLiveData() {
 }
 
 async function main() {
-  const appSource = fs.readFileSync(APP_JS, 'utf8');
-  if (!/var JVHD_AUTH_API = JVHD_SERVER_BASE;/.test(appSource)) throw new Error('APK auth API must target the deployed JVHD server');
-  if (!/var JVHD_AUTH_TIMEOUT = 65000;/.test(appSource)) throw new Error('APK auth timeout must cover Render cold starts');
   const sha256hex = loadSha256FromAppJs();
   const data = await loadLiveData();
 

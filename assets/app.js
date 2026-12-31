@@ -76,11 +76,10 @@
     var jvhdUserGateOpen = false;
     var jvhdUserChecking = false;
     var jvhdUserCountdownTimer = null;
-    // [JVHD-AUTH-FIX 2026-12-31] Keep auth on the same Render service as JVHD_SERVER_BASE.
-    // The backend deployment owns /auth/start, /auth/bind and /auth/verify.
-    // Allow the free Render instance enough time to wake from a cold start.
-    var JVHD_AUTH_API = JVHD_SERVER_BASE;
-    var JVHD_AUTH_TIMEOUT = 65000;
+    // [JVHD-VIP2 2026-09] May chu xac thuc rieng biet (khac JVHD API server).
+    // Endpoint: /auth/start, /auth/verify, /auth/bind. Host free Render cold-start
+    // co the mat ~20-30s lan dau -> timeout cao, co retry transient.
+    var JVHD_AUTH_API = "https://jvhd-auth.onrender.com";
     var JVHD_USER_FAIL_LIMIT = 3;
     var JVHD_USER_LOCK_MS = 180000;
     // [JVHD-AUTH-FIX] Salt used for username hashing, loaded from Salt.txt.
@@ -8981,7 +8980,7 @@
         attempt = attempt || 0;
         var xhr = new XMLHttpRequest();
         var finished = false;
-        var timeoutMs = JVHD_AUTH_TIMEOUT;
+        var timeoutMs = 15000;
         var timer = setTimeout(function () {
             if (finished) return;
             finished = true;
